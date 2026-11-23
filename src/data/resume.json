@@ -1,0 +1,667 @@
+{
+  "defaultLocale": "en",
+  "cvDownloads": {
+    "enUrl": "/cv/Sam_Moradian_CV_EN.pdf",
+    "deUrl": "/cv/Sam_Moradian_CV_DE.pdf"
+  },
+  "contactForm": {
+    "endpoint": "https://formsubmit.co/ajax/m.hesam.moradian@gmail.com",
+    "web3formsAccessKey": ""
+  },
+  "keySkills": [
+    { "name": "PyTorch / XAI", "color": "#00FFFF" },
+    { "name": "Next.js / React", "color": "#D8FFFF" },
+    { "name": "TypeScript", "color": "#00D4E8" },
+    { "name": "tRPC / GraphQL", "color": "#8A929A" },
+    { "name": "Docker / CI/CD", "color": "#00FFFF" },
+    { "name": "Three.js / WebGL", "color": "#FFFFFF" }
+  ],
+  "technicalSkills": {
+    "programmingLanguages": ["JavaScript (ES6+)", "TypeScript", "Python", "C++", "SQL", "Solidity"],
+    "frontend": ["React.js", "Next.js", "Tailwind CSS", "ShadCN", "Radix UI", "MUI", "Three.js", "TanStack Query", "Zod"],
+    "backendAndApis": ["Node.js", "NestJS", "Express.js", "tRPC", "Apollo GraphQL", "RESTful APIs", "IAM/SSO", "OAuth2/JWT"],
+    "databasesAndOrm": ["Apache CouchDB", "PostgreSQL", "MySQL", "MongoDB", "Redis", "Prisma ORM"],
+    "aiAndMl": ["PyTorch", "TensorFlow", "JAX", "Transformers", "LLMs (LoRA, RLHF, DPO)", "RAG", "Vector DBs"],
+    "infraAndTools": ["Docker", "Docker Compose", "Traefik", "CI/CD", "Git", "pnpm Monorepos", "Vitest", "Linux/SSL"]
+  },
+  "locales": {
+    "en": {
+      "identity": {
+        "name": "Sam Moradian",
+        "role": "Fullstack AI Developer",
+        "manifesto": "AI integration, scalable web platforms & type-safe API architectures.",
+        "location": "Ardabil, Iran · Remote",
+        "availability": "Open for Roles",
+        "avatarUrl": "/profile.png",
+        "avatarCaption": "SAM_01",
+        "email": "m.hesam.moradian@gmail.com",
+        "phone": "+1 (805) 900-7207",
+        "githubHandle": "@m-hesam-moradian",
+        "githubUrl": "https://github.com/m-hesam-moradian",
+        "linkedinHandle": "Sam Moradian",
+        "linkedinUrl": "https://www.linkedin.com"
+      },
+      "about": {
+        "headline": "Fullstack Engineering & Applied AI",
+        "summary": "Experienced Fullstack Developer focused on AI integration and scalable web applications. 4+ years building reliable web platforms, ML/DL pipelines (PyTorch, TensorFlow), Explainable AI (SHAP, LIME), modular IAM/SSO microservices, type-safe API gateways (tRPC, GraphQL), and Next.js/React frontends. Harvard CS50x certified with a strong foundation in clean architecture.",
+        "education": {
+          "degree": "B.Sc. Computer Engineering",
+          "institution": "Islamic Azad University (IAU)",
+          "institutionUrl": "https://iau.ir/en",
+          "period": "Sep 2021 — May 2025",
+          "location": "Ardabil",
+          "equivalency": "18.5/20 (IR) · ≈ 3.8 GPA (US) · 1.5 Very Good (DE · Anabin H+)"
+        },
+        "certificate": {
+          "title": "CS50x: Computer Science",
+          "issuer": "Harvard University",
+          "date": "Jan 2024",
+          "credentialId": "fe673d2f-6a44-46b..."
+        },
+        "languages": [
+          { "name": "English", "level": "B2" },
+          { "name": "German", "level": "A2" },
+          { "name": "Turkish", "level": "C1" },
+          { "name": "Persian", "level": "C2" }
+        ],
+        "telemetry": [
+          { "label": "EXPERIENCE", "value": "4+ YEARS", "highlight": true },
+          { "label": "FOCUS", "value": "AI + FULLSTACK" },
+          { "label": "DEGREE", "value": "B.SC. (1.5 DE)" }
+        ],
+        "capabilities": [
+          {
+            "code": "01",
+            "label": "AI & XAI PIPELINES",
+            "value": "PyTorch · TensorFlow · SHAP · LIME · RAG"
+          },
+          {
+            "code": "02",
+            "label": "API & IAM SYSTEMS",
+            "value": "tRPC · Apollo GraphQL · OAuth2/JWT · IAM/SSO"
+          },
+          {
+            "code": "03",
+            "label": "WEB & CLOUD STACK",
+            "value": "Next.js · React · TypeScript · Docker · PostgreSQL"
+          }
+        ]
+      },
+      "chambers": [
+        { "id": "summit", "hudTitle": "CH.01 // GENESIS", "sectionTag": "BLOCKCHAIN MONUMENT" },
+        { "id": "drift", "hudTitle": "CH.02 // ABOUT ME", "sectionTag": "NEURAL CORE" },
+        { "id": "iris", "hudTitle": "CH.03 // EXPERIENCE", "sectionTag": "CAREER TIMELINE" },
+        { "id": "projects", "hudTitle": "CH.04 // PROJECTS", "sectionTag": "SELECTED WORK // 05" },
+        { "id": "research", "hudTitle": "CH.05 // KNOWLEDGE", "sectionTag": "QUANTUM STATES // 02" },
+        { "id": "pedestal", "hudTitle": "CH.06 // CONTACT", "sectionTag": "DIRECT UPLINK" }
+      ],
+      "stageFigures": {
+        "email": {
+          "label": "Email",
+          "shortLabel": "Email",
+          "title": "Direct Email",
+          "description": "Send engineering inquiries, fullstack/AI opportunities, or research briefs directly via email."
+        },
+        "phone": {
+          "label": "Phone",
+          "shortLabel": "Phone",
+          "title": "Direct Phone Line",
+          "description": "Call directly or copy the phone number for interviews, scheduling, and remote coordination."
+        },
+        "github": {
+          "label": "GitHub",
+          "shortLabel": "GitHub",
+          "title": "GitHub Repositories",
+          "description": "Explore repositories, fullstack architectures, and interactive WebGL/AI implementations."
+        },
+        "linkedin": {
+          "label": "LinkedIn",
+          "shortLabel": "LinkedIn",
+          "title": "LinkedIn Profile",
+          "description": "Connect professionally for fullstack & AI engineering roles and technical collaboration."
+        },
+        "form": {
+          "label": "Contact Form",
+          "shortLabel": "Form",
+          "title": "Direct Message",
+          "preview": "Send a message",
+          "description": "Write a message below and send it directly to Sam Moradian's inbox."
+        }
+      },
+      "experience": [
+        {
+          "period": "May 2021 — Present",
+          "role": "Fullstack & AI Developer",
+          "company": "Sustainable Energy OWJ Company, Ardabil, Iran",
+          "detail": "Migrated legacy JS web platforms to React/Tailwind CSS paired with scalable Node.js/Express microservices. Deployed statistical TensorFlow & PyTorch ML/DL pipelines with Explainable AI (SHAP, LIME), type-safe tRPC/GraphQL APIs, PostgreSQL/Redis databases, and Clean Architecture with strict Zod validation.",
+          "stack": "React · Tailwind · Node.js · Express · PyTorch · TensorFlow · SHAP · LIME · tRPC · GraphQL · PostgreSQL · Redis · Zod"
+        },
+        {
+          "period": "July 2023 — Present",
+          "role": "Fullstack Developer (Volunteer / Part-Time)",
+          "company": "The Million Project, Germany (Remote)",
+          "detail": "Built a high-traffic social media MVP under tight deadlines with end-to-end ownership from implementation and automated Vitest suites to Docker CI/CD. Designed secure, scalable tRPC/Apollo GraphQL/REST APIs, crafted accessible Next.js/React/TypeScript/Tailwind UIs with strict Zod validation, and mentored junior developers.",
+          "stack": "Next.js · React · TypeScript · Tailwind · tRPC · Apollo GraphQL · REST · Vitest · Docker · CI/CD · Zod"
+        }
+      ],
+      "projects": [
+        {
+          "id": "project-01",
+          "number": "01",
+          "title": "Obsidian & Cyan 3D Portfolio Architecture",
+          "category": "Interactive 3D WebGL · PWA",
+          "description": "Six-chapter spatial developer portfolio engineered with React 19, TypeScript, Tailwind CSS, and procedural Three.js geometry. Features multi-chamber scroll transitions, Web Audio ambient synthesis, bilingual EN/DE localization, and offline PWA support.",
+          "technologies": ["React 19", "TypeScript", "Three.js", "WebGL", "Tailwind CSS", "Web Audio API", "PWA"],
+          "liveUrl": "https://m-hesam-moradian.github.io",
+          "sourceUrl": "https://github.com/m-hesam-moradian/m-hesam-moradian.github.io",
+          "screenshotUrl": "",
+          "isPlaceholder": false
+        },
+        {
+          "id": "project-02",
+          "number": "02",
+          "title": "Modular Enterprise Web & IAM/SSO Systems",
+          "category": "Fullstack Architecture · Sustainable Energy OWJ",
+          "description": "Production platform modernization at Sustainable Energy OWJ Company: migrating legacy JavaScript web portals to React and Tailwind CSS backed by scalable Node.js/Express microservices, modular IAM/SSO, OAuth2/JWT auth, PostgreSQL/Redis, and strict Zod validation.",
+          "technologies": ["React", "TypeScript", "Tailwind CSS", "Node.js", "Express", "tRPC", "GraphQL", "PostgreSQL", "Redis", "OAuth2/JWT", "Zod"],
+          "liveUrl": "",
+          "sourceUrl": "",
+          "screenshotUrl": "",
+          "isPlaceholder": false,
+          "placeholderNote": "Private enterprise system — add screenshotUrl, liveUrl, or sourceUrl in src/data/resume.json when publicly linkable."
+        },
+        {
+          "id": "project-03",
+          "number": "03",
+          "title": "Statistical ML/DL & Explainable AI (XAI) Engine",
+          "category": "Applied AI · PyTorch & TensorFlow",
+          "description": "Production machine learning and deep learning pipelines deployed at Sustainable Energy OWJ Company, combining statistical PyTorch and TensorFlow models with Explainable AI (SHAP, LIME) attribution workflows and type-safe API delivery.",
+          "technologies": ["Python", "PyTorch", "TensorFlow", "SHAP", "LIME", "Transformers", "RAG", "Node.js", "PostgreSQL"],
+          "liveUrl": "",
+          "sourceUrl": "",
+          "screenshotUrl": "",
+          "isPlaceholder": false,
+          "placeholderNote": "Applied AI production pipeline — add screenshotUrl, liveUrl, or sourceUrl in src/data/resume.json when published."
+        },
+        {
+          "id": "project-04",
+          "number": "04",
+          "title": "The Million Project — Social Media Platform MVP",
+          "category": "Fullstack Remote · Germany",
+          "description": "High-traffic social media MVP built remotely under tight deadlines for The Million Project (Germany). Owned end-to-end delivery across accessible Next.js/TypeScript UIs, tRPC & Apollo GraphQL/REST APIs, automated Vitest suites, and Docker CI/CD.",
+          "technologies": ["Next.js", "React", "TypeScript", "Tailwind CSS", "tRPC", "Apollo GraphQL", "REST", "Vitest", "Docker", "CI/CD", "Zod"],
+          "liveUrl": "",
+          "sourceUrl": "",
+          "screenshotUrl": "",
+          "isPlaceholder": false,
+          "placeholderNote": "Organization MVP project — add screenshotUrl, liveUrl, or sourceUrl in src/data/resume.json when finalized."
+        },
+        {
+          "id": "project-05",
+          "number": "05",
+          "title": "Project 05 — Ready for Assignment",
+          "category": "Placeholder Slot · Configurable",
+          "description": "Clearly identifiable placeholder reserved for your fifth portfolio project. Populate title, description, technologies, screenshotUrl, liveUrl, and sourceUrl inside src/data/resume.json.",
+          "technologies": ["TypeScript", "Next.js", "Python", "PyTorch", "Docker", "PostgreSQL"],
+          "liveUrl": "",
+          "sourceUrl": "",
+          "screenshotUrl": "",
+          "isPlaceholder": true,
+          "placeholderNote": "Placeholder entry — update projects[4] in src/data/resume.json with your fifth project details, screenshot, and URLs."
+        }
+      ],
+      "research": [
+        {
+          "id": "state-01",
+          "stateNumber": "01",
+          "status": "submitted",
+          "statusLabel": "SUBMITTED",
+          "title": "Research Article 01 — Manuscript Title Pending",
+          "venue": "Journal / Conference Submission",
+          "year": "2025",
+          "readingTime": "6 MIN",
+          "tags": ["APPLIED AI", "XAI", "MANUSCRIPT 01"],
+          "summary": "Placeholder summary for your first submitted research article. Ready to populate with exact title, abstract, and DOI.",
+          "abstract": "Placeholder abstract for Research Article 01. Replace this block in src/data/resume.json with your final manuscript abstract, methodology overview, and publication details.",
+          "sections": [
+            {
+              "heading": "01 // INTRODUCTION & CONTEXT (PLACEHOLDER)",
+              "body": "[Placeholder content for Article 01] This section is reserved for the full introduction of your first research manuscript. Update src/data/resume.json with your original opening narrative, problem statement, and research objectives.",
+              "isPlaceholder": true
+            },
+            {
+              "heading": "02 // ARCHITECTURE & METHODOLOGY (PLACEHOLDER)",
+              "body": "[Placeholder content for Article 01] Reserve this block for system architecture diagrams, model formulation, evaluation setup, and experimental design details once ready to publish.",
+              "isPlaceholder": true
+            },
+            {
+              "heading": "03 // FINDINGS & CONCLUSION (PLACEHOLDER)",
+              "body": "[Placeholder content for Article 01] Reserve this closing section for empirical results, key takeaways, and external DOI/PDF citation links.",
+              "isPlaceholder": true
+            }
+          ],
+          "keywords": "Submitted · Research Manuscript 01",
+          "url": ""
+        },
+        {
+          "id": "state-02",
+          "stateNumber": "02",
+          "status": "under_review",
+          "statusLabel": "UNDER REVIEW",
+          "title": "Research Article 02 — Manuscript Title Pending",
+          "venue": "Peer Review in Progress",
+          "year": "2026",
+          "readingTime": "8 MIN",
+          "tags": ["SYSTEMS", "WEBGL", "MANUSCRIPT 02"],
+          "summary": "Placeholder summary for your second research manuscript currently in submission / peer review.",
+          "abstract": "Placeholder abstract for Research Article 02. Replace this block in src/data/resume.json with your second paper's abstract, co-authors, and target venue.",
+          "sections": [
+            {
+              "heading": "01 // PROBLEM SPACE & MOTIVATION (PLACEHOLDER)",
+              "body": "[Placeholder content for Article 02] This section is reserved for the full background and motivation of your second article. Replace cleanly inside src/data/resume.json.",
+              "isPlaceholder": true
+            },
+            {
+              "heading": "02 // SYSTEM DESIGN & EVALUATION (PLACEHOLDER)",
+              "body": "[Placeholder content for Article 02] Add technical specifications, benchmarks, reproducible pipeline details, or code excerpts here.",
+              "isPlaceholder": true
+            },
+            {
+              "heading": "03 // DISCUSSION & FUTURE WORK (PLACEHOLDER)",
+              "body": "[Placeholder content for Article 02] Add limitations, peer-review updates, and final manuscript links once published.",
+              "isPlaceholder": true
+            }
+          ],
+          "keywords": "Manuscript 02 · Quantum Knowledge",
+          "url": ""
+        }
+      ],
+      "ui": {
+        "resetView": "RESET VIEW",
+        "scrollToExplore": "SCROLL TO EXPLORE",
+        "audioOn": "AUDIO ON",
+        "audioOff": "AUDIO OFF",
+        "downloadCv": "Download CV",
+        "downloadCvBadge": "PDF · EN / DE",
+        "cvModalTag": "CURRICULUM VITAE // EXPORT",
+        "cvModalTitle": "Choose CV Language",
+        "cvModalSubtitle": "Select your preferred resume edition to download immediately as PDF.",
+        "cvEnTitle": "English CV",
+        "cvEnDesc": "International edition · ATS-friendly 1-page PDF",
+        "cvDeTitle": "Deutsch (German CV)",
+        "cvDeDesc": "Deutscher Lebenslauf · DACH-optimiertes PDF",
+        "downloadEnCv": "English CV",
+        "downloadDeCv": "German CV",
+        "closeModal": "Close",
+        "educationLabel": "EDUCATION",
+        "certificateLabel": "CERTIFICATE",
+        "languagesLabel": "LANGUAGES",
+        "experienceHeading": "PROFESSIONAL EXPERIENCE",
+        "experienceHeaderTag": "CH.03 // EXPERIENCE",
+        "researchHeading": "QUANTUM KNOWLEDGE",
+        "researchHeaderTag": "QUANTUM STATES // 02",
+        "researchSummaryBadge": "02 QUANTUM STATES",
+        "selectAState": "SELECT A STATE",
+        "exploreArticles": "EXPLORE ARTICLES",
+        "articleLabel": "ARTICLE",
+        "stateLabel": "STATE",
+        "activeLabel": "ACTIVE",
+        "readArticle": "READ ARTICLE",
+        "backToKnowledge": "BACK TO KNOWLEDGE",
+        "placeholderNotice": "DRAFT PLACEHOLDER — READY FOR FINAL MANUSCRIPT CONTENT IN RESUME.JSON",
+        "externalManuscript": "OPEN SOURCE / PDF",
+        "readPaper": "Read Paper",
+        "projectLabel": "PROJECT",
+        "technologiesLabel": "STACK",
+        "liveDemoLabel": "Live Demo",
+        "sourceCodeLabel": "Source Code",
+        "previousProjectLabel": "Previous project",
+        "nextProjectLabel": "Next project",
+        "screenshotPendingLabel": "Screenshot slot · set screenshotUrl in resume.json",
+        "privateRepoNotice": "Private production system",
+        "placeholderProjectBadge": "Placeholder slot",
+        "sendEmail": "Send Email",
+        "copy": "Copy",
+        "copyAddressSuffix": " Address",
+        "copyNumberSuffix": " Number",
+        "copied": "Copied",
+        "callNumber": "Call Number",
+        "openSourceTag": "Open Source",
+        "openGithubProfile": "Open GitHub Profile",
+        "connectOnLinkedin": "Connect on LinkedIn",
+        "yourEmailLabel": "Your Email",
+        "emailPlaceholder": "you@company.com",
+        "messageLabel": "Message",
+        "messagePlaceholder": "Write your message or inquiry...",
+        "sendMessage": "Send Message",
+        "sendingMessage": "Sending...",
+        "invalidEmailError": "Please enter a valid email address.",
+        "emptyMessageError": "Please enter a short message.",
+        "messagePreparedFor": "Message Sent to",
+        "draftOpenedNotice": "Your message has been delivered to",
+        "sendErrorFallback": "Direct email relay unavailable right now. Use the button below to send via your email app.",
+        "openInEmailApp": "Open in Email App",
+        "sendAnotherMessage": "Send Another Message"
+      }
+    },
+    "de": {
+      "identity": {
+        "name": "Sam Moradian",
+        "role": "Fullstack KI-Entwickler",
+        "manifesto": "KI-Integration, skalierbare Webplattformen & typsichere API-Architekturen.",
+        "location": "Ardabil, Iran · Remote",
+        "availability": "Verfügbar",
+        "avatarUrl": "/profile.png",
+        "avatarCaption": "SAM_01",
+        "email": "m.hesam.moradian@gmail.com",
+        "phone": "+1 (805) 900-7207",
+        "githubHandle": "@m-hesam-moradian",
+        "githubUrl": "https://github.com/m-hesam-moradian",
+        "linkedinHandle": "Sam Moradian",
+        "linkedinUrl": "https://www.linkedin.com"
+      },
+      "about": {
+        "headline": "Fullstack-Architektur & Angewandte KI",
+        "summary": "Erfahrener Fullstack-Entwickler mit Fokus auf KI-Integration und skalierbare Webanwendungen. Über 4 Jahre Erfahrung in zuverlässigen Webplattformen, ML/DL-Pipelines (PyTorch, TensorFlow), Explainable AI (SHAP, LIME), modularen IAM/SSO-Microservices, typsicheren API-Gateways und Next.js/React-Frontends. Zertifiziert durch die Harvard University (CS50x).",
+        "education": {
+          "degree": "B.Sc. Technische Informatik",
+          "institution": "Islamic Azad University (IAU)",
+          "institutionUrl": "https://iau.ir/en",
+          "period": "Sep. 2021 — Mai 2025",
+          "location": "Ardabil",
+          "equivalency": "18,5/20 (IR) · ≈ 3,8 GPA (US) · 1,5 Sehr Gut (DE · Anabin H+)"
+        },
+        "certificate": {
+          "title": "CS50x: Informatik",
+          "issuer": "Harvard University",
+          "date": "Jan. 2024",
+          "credentialId": "fe673d2f-6a44-46b..."
+        },
+        "languages": [
+          { "name": "Englisch", "level": "B2" },
+          { "name": "Deutsch", "level": "A2" },
+          { "name": "Türkisch", "level": "C1" },
+          { "name": "Persisch", "level": "C2" }
+        ],
+        "telemetry": [
+          { "label": "ERFAHRUNG", "value": "4+ JAHRE", "highlight": true },
+          { "label": "FOKUS", "value": "KI + FULLSTACK" },
+          { "label": "ABSCHLUSS", "value": "B.SC. (1,5 DE)" }
+        ],
+        "capabilities": [
+          {
+            "code": "01",
+            "label": "KI & XAI PIPELINES",
+            "value": "PyTorch · TensorFlow · SHAP · LIME · RAG"
+          },
+          {
+            "code": "02",
+            "label": "API & IAM SYSTEME",
+            "value": "tRPC · Apollo GraphQL · OAuth2/JWT · IAM/SSO"
+          },
+          {
+            "code": "03",
+            "label": "WEB & CLOUD STACK",
+            "value": "Next.js · React · TypeScript · Docker · PostgreSQL"
+          }
+        ]
+      },
+      "chambers": [
+        { "id": "summit", "hudTitle": "KAP.01 // GENESIS", "sectionTag": "BLOCKCHAIN-MONUMENT" },
+        { "id": "drift", "hudTitle": "KAP.02 // ÜBER MICH", "sectionTag": "NEURONALER KERN" },
+        { "id": "iris", "hudTitle": "KAP.03 // ERFAHRUNG", "sectionTag": "BERUFLICHER WERDEGANG" },
+        { "id": "projects", "hudTitle": "KAP.04 // PROJEKTE", "sectionTag": "AUSGEWÄHLTE ARBEITEN // 05" },
+        { "id": "research", "hudTitle": "KAP.05 // WISSEN", "sectionTag": "QUANTENZUSTÄNDE // 02" },
+        { "id": "pedestal", "hudTitle": "KAP.06 // KONTAKT", "sectionTag": "DIREKTE VERBINDUNG" }
+      ],
+      "stageFigures": {
+        "email": {
+          "label": "E-Mail",
+          "shortLabel": "E-Mail",
+          "title": "Direkte E-Mail",
+          "description": "Senden Sie Projektanfragen, Jobangebote oder Forschungsanfragen direkt per E-Mail."
+        },
+        "phone": {
+          "label": "Telefon",
+          "shortLabel": "Telefon",
+          "title": "Telefonkontakt",
+          "description": "Direkt anrufen oder Rufnummer für technische Interviews und Terminabsprachen kopieren."
+        },
+        "github": {
+          "label": "GitHub",
+          "shortLabel": "GitHub",
+          "title": "GitHub-Repositories",
+          "description": "Entdecken Sie Open-Source-Repositories, Fullstack-Systeme und WebGL/KI-Projekte."
+        },
+        "linkedin": {
+          "label": "LinkedIn",
+          "shortLabel": "LinkedIn",
+          "title": "LinkedIn-Profil",
+          "description": "Vernetzen Sie sich für Fullstack- & KI-Entwicklungsrollen sowie technische Zusammenarbeit."
+        },
+        "form": {
+          "label": "Kontaktformular",
+          "shortLabel": "Formular",
+          "title": "Direkte Nachricht",
+          "preview": "Nachricht senden",
+          "description": "Schreiben Sie unten eine Nachricht, die direkt an Sam Moradians Postfach gesendet wird."
+        }
+      },
+      "experience": [
+        {
+          "period": "Mai 2021 — Heute",
+          "role": "Fullstack & AI Entwickler",
+          "company": "Sustainable Energy OWJ Company, Ardabil, Iran",
+          "detail": "End-to-End-Entwicklung und Migration von Legacy JS zu React/Tailwind CSS sowie skalierbaren Node.js/Express-Microservices. Produktive TensorFlow- & PyTorch-Pipelines mit Explainable AI (SHAP, LIME), typsichere tRPC/GraphQL-APIs, PostgreSQL/Redis und Clean Architecture mit Zod-Validierung.",
+          "stack": "React · Tailwind · Node.js · Express · PyTorch · TensorFlow · SHAP · LIME · tRPC · GraphQL · PostgreSQL · Redis · Zod"
+        },
+        {
+          "period": "Juli 2023 — Heute",
+          "role": "Fullstack Entwickler (Ehrenamtlich / Teilzeit)",
+          "company": "The Million Project, Deutschland (Remote)",
+          "detail": "Entwicklung eines hochfrequentierten Social-Media-MVP unter engen Fristen mit voller Verantwortung von Vitest-Tests bis Docker CI/CD. Sichere tRPC/Apollo GraphQL/REST-APIs, barrierefreie Next.js/React/TypeScript/Tailwind-Oberflächen mit Zod-Validierung sowie Mentoring von Junior-Entwicklern.",
+          "stack": "Next.js · React · TypeScript · Tailwind · tRPC · Apollo GraphQL · REST · Vitest · Docker · CI/CD · Zod"
+        }
+      ],
+      "projects": [
+        {
+          "id": "project-01",
+          "number": "01",
+          "title": "Obsidian & Cyan 3D-Portfolio-Architektur",
+          "category": "Interaktives 3D WebGL · PWA",
+          "description": "Räumliches Entwickler-Portfolio in sechs Kapiteln, entwickelt mit React 19, TypeScript, Tailwind CSS und prozeduraler Three.js-Geometrie. Mit fließenden Portal-Übergängen, Web-Audio-Synthese, EN/DE-Lokalisierung und Offline-PWA-Unterstützung.",
+          "technologies": ["React 19", "TypeScript", "Three.js", "WebGL", "Tailwind CSS", "Web Audio API", "PWA"],
+          "liveUrl": "https://m-hesam-moradian.github.io",
+          "sourceUrl": "https://github.com/m-hesam-moradian/m-hesam-moradian.github.io",
+          "screenshotUrl": "",
+          "isPlaceholder": false
+        },
+        {
+          "id": "project-02",
+          "number": "02",
+          "title": "Modulare Enterprise-Web- & IAM/SSO-Systeme",
+          "category": "Fullstack-Architektur · Sustainable Energy OWJ",
+          "description": "Produktive Systemmodernisierung bei Sustainable Energy OWJ Company: Migration von Legacy-JS-Portalen auf React & Tailwind CSS mit skalierbaren Node.js/Express-Microservices, modularem IAM/SSO, OAuth2/JWT, PostgreSQL/Redis und Zod-Validierung.",
+          "technologies": ["React", "TypeScript", "Tailwind CSS", "Node.js", "Express", "tRPC", "GraphQL", "PostgreSQL", "Redis", "OAuth2/JWT", "Zod"],
+          "liveUrl": "",
+          "sourceUrl": "",
+          "screenshotUrl": "",
+          "isPlaceholder": false,
+          "placeholderNote": "Privates Unternehmenssystem — screenshotUrl, liveUrl oder sourceUrl bei Bedarf in src/data/resume.json ergänzen."
+        },
+        {
+          "id": "project-03",
+          "number": "03",
+          "title": "Statistische ML/DL- & Explainable-AI-(XAI)-Engine",
+          "category": "Angewandte KI · PyTorch & TensorFlow",
+          "description": "Produktive Machine-Learning- und Deep-Learning-Pipelines bei Sustainable Energy OWJ Company, die statistische PyTorch- und TensorFlow-Modelle mit Explainable AI (SHAP, LIME) sowie typsicheren API-Schnittstellen verbinden.",
+          "technologies": ["Python", "PyTorch", "TensorFlow", "SHAP", "LIME", "Transformers", "RAG", "Node.js", "PostgreSQL"],
+          "liveUrl": "",
+          "sourceUrl": "",
+          "screenshotUrl": "",
+          "isPlaceholder": false,
+          "placeholderNote": "Produktive KI-Pipeline — screenshotUrl, liveUrl oder sourceUrl nach Veröffentlichung in src/data/resume.json ergänzen."
+        },
+        {
+          "id": "project-04",
+          "number": "04",
+          "title": "The Million Project — Social-Media-Plattform MVP",
+          "category": "Fullstack Remote · Deutschland",
+          "description": "Hochfrequentiertes Social-Media-MVP, remote unter engen Fristen für The Million Project (Deutschland) entwickelt. End-to-End-Verantwortung von barrierefreien Next.js/TypeScript-UIs über tRPC & Apollo GraphQL/REST-APIs bis Vitest und Docker CI/CD.",
+          "technologies": ["Next.js", "React", "TypeScript", "Tailwind CSS", "tRPC", "Apollo GraphQL", "REST", "Vitest", "Docker", "CI/CD", "Zod"],
+          "liveUrl": "",
+          "sourceUrl": "",
+          "screenshotUrl": "",
+          "isPlaceholder": false,
+          "placeholderNote": "Organisations-MVP — screenshotUrl, liveUrl oder sourceUrl in src/data/resume.json ergänzen."
+        },
+        {
+          "id": "project-05",
+          "number": "05",
+          "title": "Projekt 05 — Bereit für Zuweisung",
+          "category": "Platzhalter-Slot · Konfigurierbar",
+          "description": "Klar gekennzeichneter Platzhalter für Ihr fünftes Portfolio-Projekt. Titel, Beschreibung, Technologien, screenshotUrl sowie Live- und Quellcode-URLs können direkt in src/data/resume.json gepflegt werden.",
+          "technologies": ["TypeScript", "Next.js", "Python", "PyTorch", "Docker", "PostgreSQL"],
+          "liveUrl": "",
+          "sourceUrl": "",
+          "screenshotUrl": "",
+          "isPlaceholder": true,
+          "placeholderNote": "Platzhalter-Eintrag — aktualisieren Sie projects[4] in src/data/resume.json mit Projektdaten, Screenshot und Links."
+        }
+      ],
+      "research": [
+        {
+          "id": "state-01",
+          "stateNumber": "01",
+          "status": "submitted",
+          "statusLabel": "EINGEREICHT",
+          "title": "Forschungsartikel 01 — Titel ausstehend",
+          "venue": "Fachzeitschrift / Konferenz-Einreichung",
+          "year": "2025",
+          "readingTime": "6 MIN",
+          "tags": ["ANGEWANDTE KI", "XAI", "MANUSKRIPT 01"],
+          "summary": "Platzhalter-Zusammenfassung für Ihren ersten eingereichten Forschungsartikel. Bereit für den finalen Titel, Abstract und DOI-Link.",
+          "abstract": "Platzhalter-Abstract für Forschungsartikel 01. Ersetzen Sie diesen Block in src/data/resume.json durch Ihren finalen Abstract und Publikationsdetails.",
+          "sections": [
+            {
+              "heading": "01 // EINLEITUNG & KONTEXT (PLATZHALTER)",
+              "body": "[Platzhalter für Artikel 01] Dieser Bereich ist für die vollständige Einleitung Ihres ersten Forschungsmanuskripts reserviert. Aktualisieren Sie src/data/resume.json mit Ihrer Problemstellung und Zielsetzung.",
+              "isPlaceholder": true
+            },
+            {
+              "heading": "02 // ARCHITEKTUR & METHODIK (PLATZHALTER)",
+              "body": "[Platzhalter für Artikel 01] Reservierter Bereich für Systemarchitektur, Modellaufbau, Evaluationsmethodik und Experimentdesign.",
+              "isPlaceholder": true
+            },
+            {
+              "heading": "03 // ERGEBNISSE & FAZIT (PLATZHALTER)",
+              "body": "[Platzhalter für Artikel 01] Abschließender Bereich für empirische Resultate, Erkenntnisse und DOI/PDF-Verweise.",
+              "isPlaceholder": true
+            }
+          ],
+          "keywords": "Eingereicht · Forschungsartikel 01",
+          "url": ""
+        },
+        {
+          "id": "state-02",
+          "stateNumber": "02",
+          "status": "under_review",
+          "statusLabel": "IN BEGUTACHTUNG",
+          "title": "Forschungsartikel 02 — Titel ausstehend",
+          "venue": "Laufendes Peer-Review",
+          "year": "2026",
+          "readingTime": "8 MIN",
+          "tags": ["SYSTEME", "WEBGL", "MANUSKRIPT 02"],
+          "summary": "Platzhalter-Zusammenfassung für Ihren zweiten Forschungsartikel im Einreichungs- bzw. Peer-Review-Verfahren.",
+          "abstract": "Platzhalter-Abstract für Forschungsartikel 02. Ersetzen Sie diesen Block in src/data/resume.json durch Abstract, Co-Autoren und Zieljournal.",
+          "sections": [
+            {
+              "heading": "01 // PROBLEMSTELLUNG & MOTIVATION (PLATZHALTER)",
+              "body": "[Platzhalter für Artikel 02] Reservierter Bereich für Hintergrund und Motivation Ihres zweiten Artikels.",
+              "isPlaceholder": true
+            },
+            {
+              "heading": "02 // SYSTEMDESIGN & EVALUATION (PLATZHALTER)",
+              "body": "[Platzhalter für Artikel 02] Platz für technische Spezifikationen, Benchmarks und reproduzierbare Pipeline-Details.",
+              "isPlaceholder": true
+            },
+            {
+              "heading": "03 // DISKUSSION & AUSBLICK (PLATZHALTER)",
+              "body": "[Platzhalter für Artikel 02] Platz für Limitationen, Review-Updates und finale Manuskript-Links.",
+              "isPlaceholder": true
+            }
+          ],
+          "keywords": "Manuskript 02 · Quantenwissen",
+          "url": ""
+        }
+      ],
+      "ui": {
+        "resetView": "ANSICHT RESET",
+        "scrollToExplore": "SCROLLEN ZUM ENTDECKEN",
+        "audioOn": "AUDIO AN",
+        "audioOff": "AUDIO AUS",
+        "downloadCv": "CV Herunterladen",
+        "downloadCvBadge": "PDF · EN / DE",
+        "cvModalTag": "LEBENSLAUF // EXPORT",
+        "cvModalTitle": "CV-Sprache wählen",
+        "cvModalSubtitle": "Wählen Sie die gewünschte Lebenslauf-Version für den direkten PDF-Download.",
+        "cvEnTitle": "English CV",
+        "cvEnDesc": "Internationale Version · 1-seitiges PDF",
+        "cvDeTitle": "Deutsch (Deutscher CV)",
+        "cvDeDesc": "Deutscher Lebenslauf · DACH-Standard PDF",
+        "downloadEnCv": "Englischer CV",
+        "downloadDeCv": "Deutscher CV",
+        "closeModal": "Schließen",
+        "educationLabel": "AUSBILDUNG",
+        "certificateLabel": "ZERTIFIKATE",
+        "languagesLabel": "SPRACHEN",
+        "experienceHeading": "BERUFLICHE ERFAHRUNG",
+        "experienceHeaderTag": "KAP.03 // ERFAHRUNG",
+        "researchHeading": "QUANTENWISSEN",
+        "researchHeaderTag": "QUANTENZUSTÄNDE // 02",
+        "researchSummaryBadge": "02 QUANTENZUSTÄNDE",
+        "selectAState": "ZUSTAND WÄHLEN",
+        "exploreArticles": "ARTIKEL ENTDECKEN",
+        "articleLabel": "ARTIKEL",
+        "stateLabel": "ZUSTAND",
+        "activeLabel": "AKTIV",
+        "readArticle": "ARTIKEL LESEN",
+        "backToKnowledge": "ZURÜCK ZU WISSEN",
+        "placeholderNotice": "ENTWURF-PLATZHALTER — BEREIT FÜR FINALEN ARTIKELTEXT IN RESUME.JSON",
+        "externalManuscript": "QUELLE / PDF",
+        "readPaper": "Artikel öffnen",
+        "projectLabel": "PROJEKT",
+        "technologiesLabel": "STACK",
+        "liveDemoLabel": "Live-Demo",
+        "sourceCodeLabel": "Quellcode",
+        "previousProjectLabel": "Vorheriges Projekt",
+        "nextProjectLabel": "Nächstes Projekt",
+        "screenshotPendingLabel": "Screenshot-Slot · screenshotUrl in resume.json setzen",
+        "privateRepoNotice": "Privates Produktivsystem",
+        "placeholderProjectBadge": "Platzhalter-Slot",
+        "sendEmail": "E-Mail senden",
+        "copy": "Kopieren",
+        "copyAddressSuffix": "",
+        "copyNumberSuffix": "",
+        "copied": "Kopiert",
+        "callNumber": "Anrufen",
+        "openSourceTag": "Open Source",
+        "openGithubProfile": "GitHub-Profil öffnen",
+        "connectOnLinkedin": "Auf LinkedIn vernetzen",
+        "yourEmailLabel": "Ihre E-Mail",
+        "emailPlaceholder": "sie@unternehmen.de",
+        "messageLabel": "Nachricht",
+        "messagePlaceholder": "Schreiben Sie Ihre Nachricht oder Anfrage...",
+        "sendMessage": "Nachricht senden",
+        "sendingMessage": "Wird gesendet...",
+        "invalidEmailError": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
+        "emptyMessageError": "Bitte geben Sie eine kurze Nachricht ein.",
+        "messagePreparedFor": "Nachricht gesendet an",
+        "draftOpenedNotice": "Ihre Nachricht wurde erfolgreich gesendet an",
+        "sendErrorFallback": "Direktversand derzeit blockiert. Klicken Sie unten für Ihre E-Mail-App.",
+        "openInEmailApp": "In E-Mail-App öffnen",
+        "sendAnotherMessage": "Weitere Nachricht senden"
+      }
+    }
+  }
+}

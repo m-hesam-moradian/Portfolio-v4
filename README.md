@@ -1,11 +1,21 @@
-<div align="center">
+# Neural Core — Interactive 3D WebGL Portfolio
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+An interactive 3D WebGL portfolio experience built with React, TypeScript, Tailwind CSS, and Three.js, featuring a dark graphite (`#121417`) and pure electric cyan (`#00FFFF`) aesthetic.
 
-  <h1>Built with AI Studio</h2>
+## Current Progress
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+- **Phase 1 — 3D Neural Core**: 210 glowing pure cyan nodes forming a cortical neural network with dynamic proximity synapses, cursor parallax, 3D node repulsion, and damped `OrbitControls`.
+- **Phase 2 — Multi-Chamber Scroll Flight**: Scroll-driven vertical camera journey across 5 distinct 3D chambers (`Neural Core`, `Crystal Monolith`, `Protocol Vault`, `Consensus Gate` portal fly-through, and the `Blockchain Stage` with 1,200 morphing particles).
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## Local Development
 
-</div>
+```bash
+npm install
+npm run dev
+```
+
+Build for production:
+
+```bash
+npm run build
+```
