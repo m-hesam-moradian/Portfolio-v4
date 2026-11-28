@@ -1,0 +1,104 @@
+name: Sync to GitHub Pages Repo
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-to-pages
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate Lint & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Portfolio-v4
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck
+        run: bun run lint
+
+      - name: Build production bundle
+        run: bun run build
+
+  sync:
+    name: Sync to m-hesam-moradian.github.io
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Portfolio-v4
+        uses: actions/checkout@v4
+        with:
+          path: source
+
+      - name: Configure SSH deploy key
+        env:
+          PAGES_SYNC_SSH_KEY: ${{ secrets.PAGES_SYNC_SSH_KEY }}
+        run: |
+          if [ -z "$PAGES_SYNC_SSH_KEY" ]; then
+            echo "Error: PAGES_SYNC_SSH_KEY secret is not set." >&2
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$PAGES_SYNC_SSH_KEY" | tr -d '\r' > ~/.ssh/pages_deploy_key
+          chmod 600 ~/.ssh/pages_deploy_key
+          ssh-keygen -y -f ~/.ssh/pages_deploy_key > /dev/null
+          ssh-keyscan -t ed25519,rsa,ecdsa github.com >> ~/.ssh/known_hosts 2>/dev/null
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Clone target repository
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/pages_deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          git clone --branch main --single-branch git@github.com:m-hesam-moradian/m-hesam-moradian.github.io.git target
+
+      - name: Sync files and push to target repository
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/pages_deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes
+        run: |
+          SOURCE_SHA="$(git -C source rev-parse --short HEAD)"
+          SOURCE_SUBJECT="$(git -C source log -1 --format=%s)"
+          SOURCE_AUTHOR_NAME="$(git -C source log -1 --format=%an)"
+          SOURCE_AUTHOR_EMAIL="$(git -C source log -1 --format=%ae)"
+
+          rsync -a --delete \
+            --exclude='.git' \
+            --exclude='.github/workflows' \
+            source/ target/
+
+          cd target
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes to sync to m-hesam-moradian.github.io."
+            exit 0
+          fi
+
+          GIT_AUTHOR_NAME="${SOURCE_AUTHOR_NAME:-github-actions[bot]}" \
+          GIT_AUTHOR_EMAIL="${SOURCE_AUTHOR_EMAIL:-41898282+github-actions[bot]@users.noreply.github.com}" \
+          git commit -m "$SOURCE_SUBJECT" -m "Synced from m-hesam-moradian/Portfolio-v4@$SOURCE_SHA"
+          git push origin main
+
+      - name: Clean up SSH key
+        if: always()
+        run: rm -f ~/.ssh/pages_deploy_key
