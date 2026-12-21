@@ -42,8 +42,8 @@ export const DETAILED_CHAMBERS: ChamberConfig[] = [
     hudTitle: 'CH.04 // PROJECTS',
     sectionTag: 'SELECTED WORK // 05',
     scrollAt: 0.565,
-    camPos: [0.0, -47.4, 3.8],
-    camTarget: [0.0, -48.0, -12.0],
+    camPos: [1.85, -48.9, 0.25],
+    camTarget: [-0.85, -48.9, -11.5],
   },
   {
     index: '05',
@@ -60,7 +60,7 @@ export const DETAILED_CHAMBERS: ChamberConfig[] = [
     hudTitle: 'CH.06 // CONTACT',
     sectionTag: 'DIRECT UPLINK',
     scrollAt: 0.9,
-    camPos: [2.75, -111.95, -3.5],
-    camTarget: [2.6, -113.35, -12.0],
+    camPos: [2.75, -111.15, -0.8],
+    camTarget: [2.5, -112.9, -12.0],
   },
 ];

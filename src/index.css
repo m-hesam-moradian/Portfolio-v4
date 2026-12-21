@@ -252,6 +252,74 @@
   animation: projectActiveFloat 5.6s ease-in-out infinite;
 }
 
+/* CH.04 // Machined Obsidian-Titanium Chamfered Slab Geometry */
+.stage-chamfer-outer {
+  clip-path: polygon(
+    18px 0%,
+    calc(100% - 18px) 0%,
+    100% 18px,
+    100% calc(100% - 18px),
+    calc(100% - 18px) 100%,
+    18px 100%,
+    0% calc(100% - 18px),
+    0% 18px
+  );
+}
+
+.stage-chamfer-inner {
+  clip-path: polygon(
+    15px 0%,
+    calc(100% - 15px) 0%,
+    100% 15px,
+    100% calc(100% - 15px),
+    calc(100% - 15px) 100%,
+    15px 100%,
+    0% calc(100% - 15px),
+    0% 15px
+  );
+}
+
+.stage-chamfer-key {
+  clip-path: polygon(
+    9px 0%,
+    calc(100% - 9px) 0%,
+    100% 9px,
+    100% calc(100% - 9px),
+    calc(100% - 9px) 100%,
+    9px 100%,
+    0% calc(100% - 9px),
+    0% 9px
+  );
+}
+
+.stage-console-deck {
+  clip-path: polygon(
+    16px 0%,
+    calc(100% - 16px) 0%,
+    100% 100%,
+    0% 100%
+  );
+}
+
+.stage-brushed-metal {
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.018) 0px,
+      rgba(255, 255, 255, 0.018) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    linear-gradient(
+      148deg,
+      rgba(130, 162, 186, 0.42) 0%,
+      rgba(56, 74, 92, 0.34) 24%,
+      rgba(22, 31, 42, 0.62) 56%,
+      rgba(48, 66, 84, 0.38) 84%,
+      rgba(150, 224, 240, 0.45) 100%
+    );
+}
+
 @media (prefers-reduced-motion: reduce) {
   .project-sweep-beam,
   .project-meta-enter,
@@ -260,5 +328,3 @@
     animation: none !important;
   }
 }
-
-

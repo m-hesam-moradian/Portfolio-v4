@@ -158,26 +158,26 @@ export const QuantumKnowledgeHud: React.FC<QuantumKnowledgeHudProps> = ({
       </div>
 
       {/* ================================================================= */}
-      {/* MIDDLE ZONE: OPEN 3D CANVAS (LEFT/CENTER) + ARTICLE INFO (RIGHT)  */}
+      {/* MIDDLE ZONE: OPEN 3D CANVAS (TOP) + READABLE ARTICLE PANEL        */}
       {/* ================================================================= */}
-      <div className="relative flex flex-1 items-end md:items-end justify-center md:justify-end md:pr-10 lg:pr-14 md:pb-5 lg:pb-7 min-h-0">
-        {/* Subtle bottom scrim on mobile only so lower panel copy stays crisp over 3D floor */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-x-0 bottom-0 h-[48vh] bg-gradient-to-t from-[#05090F]/92 via-[#05090F]/65 to-transparent md:hidden -z-10"
-        />
-
+      <div className="relative flex flex-1 items-end justify-center md:justify-end md:pr-10 lg:pr-14 md:pb-5 lg:pb-7 min-h-0">
         <div
           key={activeArticle.id}
-          className="pointer-events-auto w-full max-w-[400px] md:w-[340px] lg:w-[382px] pb-3 md:pb-0 space-y-2.5 sm:space-y-3 transition-opacity duration-300 motion-reduce:transition-none"
+          className="pointer-events-auto relative w-full max-w-[400px] md:w-[340px] lg:w-[382px] pb-2 md:pb-0 space-y-2 sm:space-y-3 transition-opacity duration-300 motion-reduce:transition-none"
         >
+          {/* Localized feathered dark-obsidian shadow separating copy cleanly from wireframe grid & atoms without obscuring bottom dock */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-x-5 -inset-y-4 -z-10 rounded-[28px] bg-[radial-gradient(ellipse_at_center,rgba(3,8,14,0.88)_0%,rgba(3,8,14,0.68)_54%,rgba(3,8,14,0)_100%)]"
+          />
+
           {/* Chamfered Article State Stamp + HUD Elbow Leader Line */}
           <div className="flex items-center gap-2.5">
             <div className="relative inline-flex items-center gap-2 px-3.5 py-1">
               <ChamferOutlineSvg
                 chamfer={8}
                 strokeColor="rgba(0, 255, 255, 0.52)"
-                fillColor="rgba(5, 16, 24, 0.78)"
+                fillColor="rgba(5, 16, 24, 0.84)"
               />
               <span
                 aria-hidden="true"
@@ -207,7 +207,7 @@ export const QuantumKnowledgeHud: React.FC<QuantumKnowledgeHudProps> = ({
           {/* Balanced Editorial Title */}
           <h2
             style={{ textWrap: 'balance' }}
-            className="font-display-hud text-xl sm:text-2xl lg:text-[28px] font-medium tracking-tight text-[#FFFFFF] leading-[1.18] drop-shadow-[0_2px_14px_rgba(0,0,0,0.92)]"
+            className="font-display-hud text-lg sm:text-2xl lg:text-[28px] font-medium tracking-tight text-[#FFFFFF] leading-[1.18] drop-shadow-[0_2px_16px_rgba(0,0,0,0.98)]"
           >
             {activeArticle.title}
           </h2>
@@ -219,12 +219,12 @@ export const QuantumKnowledgeHud: React.FC<QuantumKnowledgeHudProps> = ({
           </div>
 
           {/* Concise Description */}
-          <p className="text-xs sm:text-[13.5px] leading-relaxed text-[#C6D5E0] drop-shadow-[0_1px_10px_rgba(0,0,0,0.95)] line-clamp-3 sm:line-clamp-none">
+          <p className="text-[11.5px] sm:text-[13.5px] leading-relaxed text-[#D4E2EC] drop-shadow-[0_2px_12px_rgba(0,0,0,0.98)] line-clamp-3 sm:line-clamp-none">
             {activeArticle.summary}
           </p>
 
           {/* Inline Unboxed Icon Metadata Row (Zero Pill Containers) */}
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-0.5 font-mono-hud text-[10px] sm:text-[10.5px] tracking-[0.14em] text-[#B7CBD9] uppercase drop-shadow-[0_1px_8px_rgba(0,0,0,0.95)]">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-0.5 font-mono-hud text-[9.5px] sm:text-[10.5px] tracking-[0.14em] text-[#C6D9E6] uppercase drop-shadow-[0_2px_10px_rgba(0,0,0,0.98)]">
             <span className="inline-flex items-center gap-1.5 text-[#D8FFFF]">
               <Atom className="h-3.5 w-3.5 text-[#00FFFF] shrink-0" />
               <span>{firstTag}</span>
@@ -235,18 +235,18 @@ export const QuantumKnowledgeHud: React.FC<QuantumKnowledgeHudProps> = ({
               <span>{secondTag}</span>
             </span>
             <span aria-hidden="true" className="text-[#00FFFF]/40">|</span>
-            <span className="inline-flex items-center gap-1.5 text-[#A9BECB]">
+            <span className="inline-flex items-center gap-1.5 text-[#B4C8D6]">
               <Clock className="h-3.5 w-3.5 text-[#8AE8F5] shrink-0" />
               <span>{activeArticle.readingTime}</span>
             </span>
           </div>
 
           {/* Primary Chamfered READ ARTICLE CTA */}
-          <div className="pt-1.5">
+          <div className="pt-1">
             <button
               type="button"
               onClick={() => onReadArticle(safeActiveIdx)}
-              className="group relative inline-flex min-h-[44px] items-center gap-3 px-6 py-2 font-mono-hud text-[11px] font-medium tracking-[0.2em] text-[#D8FFFF] transition-all duration-200 hover:text-[#041018] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#00FFFF] motion-reduce:transition-none"
+              className="group relative inline-flex min-h-[42px] items-center gap-3 px-6 py-2 font-mono-hud text-[11px] font-medium tracking-[0.2em] text-[#D8FFFF] transition-all duration-200 hover:text-[#041018] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#00FFFF] motion-reduce:transition-none"
             >
               <ChamferOutlineSvg
                 chamfer={10}

@@ -539,38 +539,38 @@ export function createSkillPlanetLabelTexture(
   const padY = 14;
   const boxW = width - padX * 2;
   const boxH = height - padY * 2;
-  const radius = 22;
+  const radius = boxH * 0.5;
 
-  // Deep obsidian solid backing (97% opaque) so glowing disk strings behind never wash out text
+  // Crisp dark semi-opaque pill backing so skill labels stay razor-readable over the accretion disk
   ctx.save();
   ctx.beginPath();
   ctx.roundRect(padX, padY, boxW, boxH, radius);
   const bgGrad = ctx.createLinearGradient(0, padY, 0, padY + boxH);
-  bgGrad.addColorStop(0, 'rgba(10, 14, 21, 0.98)');
-  bgGrad.addColorStop(1, 'rgba(4, 7, 11, 0.98)');
+  bgGrad.addColorStop(0, 'rgba(6, 12, 20, 0.92)');
+  bgGrad.addColorStop(1, 'rgba(4, 8, 14, 0.94)');
   ctx.fillStyle = bgGrad;
-  ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
-  ctx.shadowBlur = 14;
+  ctx.shadowColor = 'rgba(0, 0, 0, 0.85)';
+  ctx.shadowBlur = 10;
   ctx.fill();
   ctx.restore();
 
-  // Crisp colored perimeter stroke + subtle top highlight
+  // Hairline #00FFFF border for crisp geometric framing
   ctx.beginPath();
   ctx.roundRect(padX, padY, boxW, boxH, radius);
-  ctx.strokeStyle = accentHex;
-  ctx.globalAlpha = 0.92;
-  ctx.lineWidth = 3.5;
+  ctx.strokeStyle = '#00FFFF';
+  ctx.globalAlpha = 0.78;
+  ctx.lineWidth = 2.0;
   ctx.stroke();
 
   ctx.globalAlpha = 1.0;
 
-  // Glowing colored status node on left
+  // Subtle colored status node on left
   ctx.save();
   ctx.beginPath();
-  ctx.arc(padX + 36, height / 2, 9, 0, Math.PI * 2);
+  ctx.arc(padX + 36, height / 2, 8, 0, Math.PI * 2);
   ctx.fillStyle = accentHex;
   ctx.shadowColor = accentHex;
-  ctx.shadowBlur = 12;
+  ctx.shadowBlur = 10;
   ctx.fill();
   ctx.restore();
 

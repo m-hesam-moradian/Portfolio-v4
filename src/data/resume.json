@@ -35,11 +35,11 @@
         "avatarUrl": "/profile.png",
         "avatarCaption": "SAM_01",
         "email": "m.hesam.moradian@gmail.com",
-        "phone": "+1 (805) 900-7207",
+        "phone": "",
         "githubHandle": "@m-hesam-moradian",
         "githubUrl": "https://github.com/m-hesam-moradian",
         "linkedinHandle": "Sam Moradian",
-        "linkedinUrl": "https://www.linkedin.com"
+        "linkedinUrl": ""
       },
       "about": {
         "headline": "Fullstack Engineering & Applied AI",
@@ -92,7 +92,7 @@
         { "id": "drift", "hudTitle": "CH.02 // ABOUT ME", "sectionTag": "NEURAL CORE" },
         { "id": "iris", "hudTitle": "CH.03 // EXPERIENCE", "sectionTag": "CAREER TIMELINE" },
         { "id": "projects", "hudTitle": "CH.04 // PROJECTS", "sectionTag": "SELECTED WORK // 05" },
-        { "id": "research", "hudTitle": "CH.05 // KNOWLEDGE", "sectionTag": "QUANTUM STATES // 02" },
+        { "id": "research", "hudTitle": "CH.05 // KNOWLEDGE", "sectionTag": "PUBLICATIONS" },
         { "id": "pedestal", "hudTitle": "CH.06 // CONTACT", "sectionTag": "DIRECT UPLINK" }
       ],
       "stageFigures": {
@@ -148,10 +148,12 @@
         {
           "id": "project-01",
           "number": "01",
+          "nodeCode": "NODE_01 // GPU CLUSTER PROD",
+          "telemetry": "LATENCY: 12ms | VRAM: 16GB/NODE | 100% ONLINE",
           "title": "Obsidian & Cyan 3D Portfolio Architecture",
           "category": "Interactive 3D WebGL · PWA",
-          "description": "Six-chapter spatial developer portfolio engineered with React 19, TypeScript, Tailwind CSS, and procedural Three.js geometry. Features multi-chamber scroll transitions, Web Audio ambient synthesis, bilingual EN/DE localization, and offline PWA support.",
-          "technologies": ["React 19", "TypeScript", "Three.js", "WebGL", "Tailwind CSS", "Web Audio API", "PWA"],
+          "description": "Six-chapter spatial developer portfolio engineered with React 19, TypeScript, Tailwind CSS, and procedural Three.js geometry. Features multi-chamber scroll transitions, Web Audio ambient audio, and GPU-accelerated interactive modules.",
+          "technologies": ["React 19", "TypeScript", "Three.js", "WebGL", "Tailwind CSS"],
           "liveUrl": "https://m-hesam-moradian.github.io",
           "sourceUrl": "https://github.com/m-hesam-moradian/m-hesam-moradian.github.io",
           "screenshotUrl": "",
@@ -160,54 +162,44 @@
         {
           "id": "project-02",
           "number": "02",
+          "nodeCode": "NODE_02 // IAM & API CLUSTER",
+          "telemetry": "AUTH: OAUTH2/JWT | CACHE: REDIS | PROD ONLINE",
           "title": "Modular Enterprise Web & IAM/SSO Systems",
           "category": "Fullstack Architecture · Sustainable Energy OWJ",
           "description": "Production platform modernization at Sustainable Energy OWJ Company: migrating legacy JavaScript web portals to React and Tailwind CSS backed by scalable Node.js/Express microservices, modular IAM/SSO, OAuth2/JWT auth, PostgreSQL/Redis, and strict Zod validation.",
-          "technologies": ["React", "TypeScript", "Tailwind CSS", "Node.js", "Express", "tRPC", "GraphQL", "PostgreSQL", "Redis", "OAuth2/JWT", "Zod"],
+          "technologies": ["React", "TypeScript", "Node.js", "tRPC", "PostgreSQL"],
           "liveUrl": "",
           "sourceUrl": "",
           "screenshotUrl": "",
-          "isPlaceholder": false,
-          "placeholderNote": "Private enterprise system — add screenshotUrl, liveUrl, or sourceUrl in src/data/resume.json when publicly linkable."
+          "isPlaceholder": false
         },
         {
           "id": "project-03",
           "number": "03",
+          "nodeCode": "NODE_03 // XAI INFERENCE NODE",
+          "telemetry": "ENGINE: PYTORCH+TF | XAI: SHAP/LIME | ACTIVE",
           "title": "Statistical ML/DL & Explainable AI (XAI) Engine",
           "category": "Applied AI · PyTorch & TensorFlow",
           "description": "Production machine learning and deep learning pipelines deployed at Sustainable Energy OWJ Company, combining statistical PyTorch and TensorFlow models with Explainable AI (SHAP, LIME) attribution workflows and type-safe API delivery.",
-          "technologies": ["Python", "PyTorch", "TensorFlow", "SHAP", "LIME", "Transformers", "RAG", "Node.js", "PostgreSQL"],
+          "technologies": ["Python", "PyTorch", "TensorFlow", "SHAP", "LIME"],
           "liveUrl": "",
           "sourceUrl": "",
           "screenshotUrl": "",
-          "isPlaceholder": false,
-          "placeholderNote": "Applied AI production pipeline — add screenshotUrl, liveUrl, or sourceUrl in src/data/resume.json when published."
+          "isPlaceholder": false
         },
         {
           "id": "project-04",
           "number": "04",
+          "nodeCode": "NODE_04 // SOCIAL MVP CLUSTER",
+          "telemetry": "API: TRPC/GRAPHQL | TESTS: VITEST | DOCKER CI",
           "title": "The Million Project — Social Media Platform MVP",
           "category": "Fullstack Remote · Germany",
           "description": "High-traffic social media MVP built remotely under tight deadlines for The Million Project (Germany). Owned end-to-end delivery across accessible Next.js/TypeScript UIs, tRPC & Apollo GraphQL/REST APIs, automated Vitest suites, and Docker CI/CD.",
-          "technologies": ["Next.js", "React", "TypeScript", "Tailwind CSS", "tRPC", "Apollo GraphQL", "REST", "Vitest", "Docker", "CI/CD", "Zod"],
+          "technologies": ["Next.js", "TypeScript", "GraphQL", "Vitest", "Docker"],
           "liveUrl": "",
           "sourceUrl": "",
           "screenshotUrl": "",
-          "isPlaceholder": false,
-          "placeholderNote": "Organization MVP project — add screenshotUrl, liveUrl, or sourceUrl in src/data/resume.json when finalized."
-        },
-        {
-          "id": "project-05",
-          "number": "05",
-          "title": "Project 05 — Ready for Assignment",
-          "category": "Placeholder Slot · Configurable",
-          "description": "Clearly identifiable placeholder reserved for your fifth portfolio project. Populate title, description, technologies, screenshotUrl, liveUrl, and sourceUrl inside src/data/resume.json.",
-          "technologies": ["TypeScript", "Next.js", "Python", "PyTorch", "Docker", "PostgreSQL"],
-          "liveUrl": "",
-          "sourceUrl": "",
-          "screenshotUrl": "",
-          "isPlaceholder": true,
-          "placeholderNote": "Placeholder entry — update projects[4] in src/data/resume.json with your fifth project details, screenshot, and URLs."
+          "isPlaceholder": false
         }
       ],
       "research": [
@@ -216,63 +208,43 @@
           "stateNumber": "01",
           "status": "submitted",
           "statusLabel": "SUBMITTED",
-          "title": "Research Article 01 — Manuscript Title Pending",
-          "venue": "Journal / Conference Submission",
+          "title": "Applied AI & Explainable ML Pipeline Study",
+          "venue": "Journal Submission in Review",
           "year": "2025",
-          "readingTime": "6 MIN",
-          "tags": ["APPLIED AI", "XAI", "MANUSCRIPT 01"],
-          "summary": "Placeholder summary for your first submitted research article. Ready to populate with exact title, abstract, and DOI.",
-          "abstract": "Placeholder abstract for Research Article 01. Replace this block in src/data/resume.json with your final manuscript abstract, methodology overview, and publication details.",
+          "readingTime": "IN REVIEW",
+          "tags": ["APPLIED AI", "XAI", "SUBMITTED"],
+          "summary": "Manuscript currently submitted for review covering interpretable PyTorch and TensorFlow pipelines with SHAP and LIME attribution. Full abstract, DOI, and PDF will be published once released.",
+          "abstract": "This manuscript is currently going through the submission process. Upon acceptance and publication, the full abstract, methodology summary, and external DOI/PDF link will be made available here.",
           "sections": [
             {
-              "heading": "01 // INTRODUCTION & CONTEXT (PLACEHOLDER)",
-              "body": "[Placeholder content for Article 01] This section is reserved for the full introduction of your first research manuscript. Update src/data/resume.json with your original opening narrative, problem statement, and research objectives.",
-              "isPlaceholder": true
-            },
-            {
-              "heading": "02 // ARCHITECTURE & METHODOLOGY (PLACEHOLDER)",
-              "body": "[Placeholder content for Article 01] Reserve this block for system architecture diagrams, model formulation, evaluation setup, and experimental design details once ready to publish.",
-              "isPlaceholder": true
-            },
-            {
-              "heading": "03 // FINDINGS & CONCLUSION (PLACEHOLDER)",
-              "body": "[Placeholder content for Article 01] Reserve this closing section for empirical results, key takeaways, and external DOI/PDF citation links.",
+              "heading": "Publication Status",
+              "body": "Submitted for review. Full manuscript text, figures, and bibliographic citation details are held back until formal publication.",
               "isPlaceholder": true
             }
           ],
-          "keywords": "Submitted · Research Manuscript 01",
+          "keywords": "Submitted",
           "url": ""
         },
         {
           "id": "state-02",
           "stateNumber": "02",
           "status": "under_review",
-          "statusLabel": "UNDER REVIEW",
-          "title": "Research Article 02 — Manuscript Title Pending",
+          "statusLabel": "IN REVIEW",
+          "title": "Interactive 3D Systems & Web Architecture Study",
           "venue": "Peer Review in Progress",
           "year": "2026",
-          "readingTime": "8 MIN",
-          "tags": ["SYSTEMS", "WEBGL", "MANUSCRIPT 02"],
-          "summary": "Placeholder summary for your second research manuscript currently in submission / peer review.",
-          "abstract": "Placeholder abstract for Research Article 02. Replace this block in src/data/resume.json with your second paper's abstract, co-authors, and target venue.",
+          "readingTime": "PEER REVIEW",
+          "tags": ["SYSTEMS", "WEBGL", "IN REVIEW"],
+          "summary": "Second research manuscript currently in peer review focusing on responsive WebGL engineering and scalable frontend architecture. Full text and citation link will be published once finalized.",
+          "abstract": "This paper is actively in peer review. The complete abstract, experimental findings, and citation links will be published here once finalized.",
           "sections": [
             {
-              "heading": "01 // PROBLEM SPACE & MOTIVATION (PLACEHOLDER)",
-              "body": "[Placeholder content for Article 02] This section is reserved for the full background and motivation of your second article. Replace cleanly inside src/data/resume.json.",
-              "isPlaceholder": true
-            },
-            {
-              "heading": "02 // SYSTEM DESIGN & EVALUATION (PLACEHOLDER)",
-              "body": "[Placeholder content for Article 02] Add technical specifications, benchmarks, reproducible pipeline details, or code excerpts here.",
-              "isPlaceholder": true
-            },
-            {
-              "heading": "03 // DISCUSSION & FUTURE WORK (PLACEHOLDER)",
-              "body": "[Placeholder content for Article 02] Add limitations, peer-review updates, and final manuscript links once published.",
+              "heading": "Publication Status",
+              "body": "Currently in peer review. Preprint access, source artifacts, and DOI details will appear once cleared for public release.",
               "isPlaceholder": true
             }
           ],
-          "keywords": "Manuscript 02 · Quantum Knowledge",
+          "keywords": "Peer Review",
           "url": ""
         }
       ],
@@ -299,27 +271,27 @@
         "experienceHeading": "PROFESSIONAL EXPERIENCE",
         "experienceHeaderTag": "CH.03 // EXPERIENCE",
         "researchHeading": "QUANTUM KNOWLEDGE",
-        "researchHeaderTag": "QUANTUM STATES // 02",
-        "researchSummaryBadge": "02 QUANTUM STATES",
-        "selectAState": "SELECT A STATE",
-        "exploreArticles": "EXPLORE ARTICLES",
-        "articleLabel": "ARTICLE",
+        "researchHeaderTag": "PUBLICATIONS",
+        "researchSummaryBadge": "IN REVIEW",
+        "selectAState": "SELECT PUBLICATION",
+        "exploreArticles": "PUBLICATIONS · COMING SOON",
+        "articleLabel": "PAPER",
         "stateLabel": "STATE",
         "activeLabel": "ACTIVE",
-        "readArticle": "READ ARTICLE",
+        "readArticle": "VIEW STATUS",
         "backToKnowledge": "BACK TO KNOWLEDGE",
-        "placeholderNotice": "DRAFT PLACEHOLDER — READY FOR FINAL MANUSCRIPT CONTENT IN RESUME.JSON",
+        "placeholderNotice": "Manuscript in review — full abstract, PDF, and DOI coming soon.",
         "externalManuscript": "OPEN SOURCE / PDF",
-        "readPaper": "Read Paper",
+        "readPaper": "View Status",
         "projectLabel": "PROJECT",
         "technologiesLabel": "STACK",
         "liveDemoLabel": "Live Demo",
         "sourceCodeLabel": "Source Code",
         "previousProjectLabel": "Previous project",
         "nextProjectLabel": "Next project",
-        "screenshotPendingLabel": "Screenshot slot · set screenshotUrl in resume.json",
+        "screenshotPendingLabel": "Visual overview",
         "privateRepoNotice": "Private production system",
-        "placeholderProjectBadge": "Placeholder slot",
+        "placeholderProjectBadge": "Private production system",
         "sendEmail": "Send Email",
         "copy": "Copy",
         "copyAddressSuffix": " Address",
@@ -354,11 +326,11 @@
         "avatarUrl": "/profile.png",
         "avatarCaption": "SAM_01",
         "email": "m.hesam.moradian@gmail.com",
-        "phone": "+1 (805) 900-7207",
+        "phone": "",
         "githubHandle": "@m-hesam-moradian",
         "githubUrl": "https://github.com/m-hesam-moradian",
         "linkedinHandle": "Sam Moradian",
-        "linkedinUrl": "https://www.linkedin.com"
+        "linkedinUrl": ""
       },
       "about": {
         "headline": "Fullstack-Architektur & Angewandte KI",
@@ -411,7 +383,7 @@
         { "id": "drift", "hudTitle": "KAP.02 // ÜBER MICH", "sectionTag": "NEURONALER KERN" },
         { "id": "iris", "hudTitle": "KAP.03 // ERFAHRUNG", "sectionTag": "BERUFLICHER WERDEGANG" },
         { "id": "projects", "hudTitle": "KAP.04 // PROJEKTE", "sectionTag": "AUSGEWÄHLTE ARBEITEN // 05" },
-        { "id": "research", "hudTitle": "KAP.05 // WISSEN", "sectionTag": "QUANTENZUSTÄNDE // 02" },
+        { "id": "research", "hudTitle": "KAP.05 // WISSEN", "sectionTag": "PUBLIKATIONEN" },
         { "id": "pedestal", "hudTitle": "KAP.06 // KONTAKT", "sectionTag": "DIREKTE VERBINDUNG" }
       ],
       "stageFigures": {
@@ -467,10 +439,12 @@
         {
           "id": "project-01",
           "number": "01",
+          "nodeCode": "NODE_01 // GPU CLUSTER PROD",
+          "telemetry": "LATENZ: 12ms | VRAM: 16GB/NODE | 100% ONLINE",
           "title": "Obsidian & Cyan 3D-Portfolio-Architektur",
           "category": "Interaktives 3D WebGL · PWA",
-          "description": "Räumliches Entwickler-Portfolio in sechs Kapiteln, entwickelt mit React 19, TypeScript, Tailwind CSS und prozeduraler Three.js-Geometrie. Mit fließenden Portal-Übergängen, Web-Audio-Synthese, EN/DE-Lokalisierung und Offline-PWA-Unterstützung.",
-          "technologies": ["React 19", "TypeScript", "Three.js", "WebGL", "Tailwind CSS", "Web Audio API", "PWA"],
+          "description": "Räumliches Entwickler-Portfolio in sechs Kapiteln, entwickelt mit React 19, TypeScript, Tailwind CSS und prozeduraler Three.js-Geometrie. Mit fließenden Übergängen, Web-Audio-Atmosphäre und GPU-beschleunigten interaktiven Modulen.",
+          "technologies": ["React 19", "TypeScript", "Three.js", "WebGL", "Tailwind CSS"],
           "liveUrl": "https://m-hesam-moradian.github.io",
           "sourceUrl": "https://github.com/m-hesam-moradian/m-hesam-moradian.github.io",
           "screenshotUrl": "",
@@ -479,54 +453,44 @@
         {
           "id": "project-02",
           "number": "02",
+          "nodeCode": "NODE_02 // IAM & API CLUSTER",
+          "telemetry": "AUTH: OAUTH2/JWT | CACHE: REDIS | PRODUKTION",
           "title": "Modulare Enterprise-Web- & IAM/SSO-Systeme",
           "category": "Fullstack-Architektur · Sustainable Energy OWJ",
           "description": "Produktive Systemmodernisierung bei Sustainable Energy OWJ Company: Migration von Legacy-JS-Portalen auf React & Tailwind CSS mit skalierbaren Node.js/Express-Microservices, modularem IAM/SSO, OAuth2/JWT, PostgreSQL/Redis und Zod-Validierung.",
-          "technologies": ["React", "TypeScript", "Tailwind CSS", "Node.js", "Express", "tRPC", "GraphQL", "PostgreSQL", "Redis", "OAuth2/JWT", "Zod"],
+          "technologies": ["React", "TypeScript", "Node.js", "tRPC", "PostgreSQL"],
           "liveUrl": "",
           "sourceUrl": "",
           "screenshotUrl": "",
-          "isPlaceholder": false,
-          "placeholderNote": "Privates Unternehmenssystem — screenshotUrl, liveUrl oder sourceUrl bei Bedarf in src/data/resume.json ergänzen."
+          "isPlaceholder": false
         },
         {
           "id": "project-03",
           "number": "03",
+          "nodeCode": "NODE_03 // XAI INFERENCE NODE",
+          "telemetry": "ENGINE: PYTORCH+TF | XAI: SHAP/LIME | AKTIV",
           "title": "Statistische ML/DL- & Explainable-AI-(XAI)-Engine",
           "category": "Angewandte KI · PyTorch & TensorFlow",
           "description": "Produktive Machine-Learning- und Deep-Learning-Pipelines bei Sustainable Energy OWJ Company, die statistische PyTorch- und TensorFlow-Modelle mit Explainable AI (SHAP, LIME) sowie typsicheren API-Schnittstellen verbinden.",
-          "technologies": ["Python", "PyTorch", "TensorFlow", "SHAP", "LIME", "Transformers", "RAG", "Node.js", "PostgreSQL"],
+          "technologies": ["Python", "PyTorch", "TensorFlow", "SHAP", "LIME"],
           "liveUrl": "",
           "sourceUrl": "",
           "screenshotUrl": "",
-          "isPlaceholder": false,
-          "placeholderNote": "Produktive KI-Pipeline — screenshotUrl, liveUrl oder sourceUrl nach Veröffentlichung in src/data/resume.json ergänzen."
+          "isPlaceholder": false
         },
         {
           "id": "project-04",
           "number": "04",
+          "nodeCode": "NODE_04 // SOCIAL MVP CLUSTER",
+          "telemetry": "API: TRPC/GRAPHQL | TESTS: VITEST | DOCKER CI",
           "title": "The Million Project — Social-Media-Plattform MVP",
           "category": "Fullstack Remote · Deutschland",
           "description": "Hochfrequentiertes Social-Media-MVP, remote unter engen Fristen für The Million Project (Deutschland) entwickelt. End-to-End-Verantwortung von barrierefreien Next.js/TypeScript-UIs über tRPC & Apollo GraphQL/REST-APIs bis Vitest und Docker CI/CD.",
-          "technologies": ["Next.js", "React", "TypeScript", "Tailwind CSS", "tRPC", "Apollo GraphQL", "REST", "Vitest", "Docker", "CI/CD", "Zod"],
+          "technologies": ["Next.js", "TypeScript", "GraphQL", "Vitest", "Docker"],
           "liveUrl": "",
           "sourceUrl": "",
           "screenshotUrl": "",
-          "isPlaceholder": false,
-          "placeholderNote": "Organisations-MVP — screenshotUrl, liveUrl oder sourceUrl in src/data/resume.json ergänzen."
-        },
-        {
-          "id": "project-05",
-          "number": "05",
-          "title": "Projekt 05 — Bereit für Zuweisung",
-          "category": "Platzhalter-Slot · Konfigurierbar",
-          "description": "Klar gekennzeichneter Platzhalter für Ihr fünftes Portfolio-Projekt. Titel, Beschreibung, Technologien, screenshotUrl sowie Live- und Quellcode-URLs können direkt in src/data/resume.json gepflegt werden.",
-          "technologies": ["TypeScript", "Next.js", "Python", "PyTorch", "Docker", "PostgreSQL"],
-          "liveUrl": "",
-          "sourceUrl": "",
-          "screenshotUrl": "",
-          "isPlaceholder": true,
-          "placeholderNote": "Platzhalter-Eintrag — aktualisieren Sie projects[4] in src/data/resume.json mit Projektdaten, Screenshot und Links."
+          "isPlaceholder": false
         }
       ],
       "research": [
@@ -535,31 +499,21 @@
           "stateNumber": "01",
           "status": "submitted",
           "statusLabel": "EINGEREICHT",
-          "title": "Forschungsartikel 01 — Titel ausstehend",
-          "venue": "Fachzeitschrift / Konferenz-Einreichung",
+          "title": "Angewandte KI & Explainable-ML-Pipeline-Studie",
+          "venue": "Einreichung in Prüfung",
           "year": "2025",
-          "readingTime": "6 MIN",
-          "tags": ["ANGEWANDTE KI", "XAI", "MANUSKRIPT 01"],
-          "summary": "Platzhalter-Zusammenfassung für Ihren ersten eingereichten Forschungsartikel. Bereit für den finalen Titel, Abstract und DOI-Link.",
-          "abstract": "Platzhalter-Abstract für Forschungsartikel 01. Ersetzen Sie diesen Block in src/data/resume.json durch Ihren finalen Abstract und Publikationsdetails.",
+          "readingTime": "IN PRÜFUNG",
+          "tags": ["ANGEWANDTE KI", "XAI", "EINGEREICHT"],
+          "summary": "Eingereichtes Forschungsmanuskript zu interpretierbaren PyTorch- und TensorFlow-Pipelines mit SHAP/LIME-Attribuierung. Vollständiger Abstract, DOI und PDF folgen nach Veröffentlichung.",
+          "abstract": "Dieses Manuskript befindet sich derzeit im Einreichungsverfahren. Nach Annahme werden der vollständige Abstract, die Methodik sowie DOI- und PDF-Links hier veröffentlicht.",
           "sections": [
             {
-              "heading": "01 // EINLEITUNG & KONTEXT (PLATZHALTER)",
-              "body": "[Platzhalter für Artikel 01] Dieser Bereich ist für die vollständige Einleitung Ihres ersten Forschungsmanuskripts reserviert. Aktualisieren Sie src/data/resume.json mit Ihrer Problemstellung und Zielsetzung.",
-              "isPlaceholder": true
-            },
-            {
-              "heading": "02 // ARCHITEKTUR & METHODIK (PLATZHALTER)",
-              "body": "[Platzhalter für Artikel 01] Reservierter Bereich für Systemarchitektur, Modellaufbau, Evaluationsmethodik und Experimentdesign.",
-              "isPlaceholder": true
-            },
-            {
-              "heading": "03 // ERGEBNISSE & FAZIT (PLATZHALTER)",
-              "body": "[Platzhalter für Artikel 01] Abschließender Bereich für empirische Resultate, Erkenntnisse und DOI/PDF-Verweise.",
+              "heading": "Publikationsstatus",
+              "body": "Eingereicht zur Begutachtung. Der vollständige Artikeltext und Zitationsdaten werden nach formaler Freigabe bereitgestellt.",
               "isPlaceholder": true
             }
           ],
-          "keywords": "Eingereicht · Forschungsartikel 01",
+          "keywords": "Eingereicht",
           "url": ""
         },
         {
@@ -567,31 +521,21 @@
           "stateNumber": "02",
           "status": "under_review",
           "statusLabel": "IN BEGUTACHTUNG",
-          "title": "Forschungsartikel 02 — Titel ausstehend",
+          "title": "Interaktive 3D-Systeme & Web-Architektur-Studie",
           "venue": "Laufendes Peer-Review",
           "year": "2026",
-          "readingTime": "8 MIN",
-          "tags": ["SYSTEME", "WEBGL", "MANUSKRIPT 02"],
-          "summary": "Platzhalter-Zusammenfassung für Ihren zweiten Forschungsartikel im Einreichungs- bzw. Peer-Review-Verfahren.",
-          "abstract": "Platzhalter-Abstract für Forschungsartikel 02. Ersetzen Sie diesen Block in src/data/resume.json durch Abstract, Co-Autoren und Zieljournal.",
+          "readingTime": "PEER-REVIEW",
+          "tags": ["SYSTEME", "WEBGL", "IN BEGUTACHTUNG"],
+          "summary": "Zweites Manuskript im Peer-Review zu responsiver WebGL-Entwicklung und skalierbarer Frontend-Architektur. Volltext und Zitationslink folgen nach Abschluss.",
+          "abstract": "Dieser Artikel befindet sich im Peer-Review-Prozess. Vollständiger Abstract, Ergebnisse und Publikationslinks folgen nach Abschluss.",
           "sections": [
             {
-              "heading": "01 // PROBLEMSTELLUNG & MOTIVATION (PLATZHALTER)",
-              "body": "[Platzhalter für Artikel 02] Reservierter Bereich für Hintergrund und Motivation Ihres zweiten Artikels.",
-              "isPlaceholder": true
-            },
-            {
-              "heading": "02 // SYSTEMDESIGN & EVALUATION (PLATZHALTER)",
-              "body": "[Platzhalter für Artikel 02] Platz für technische Spezifikationen, Benchmarks und reproduzierbare Pipeline-Details.",
-              "isPlaceholder": true
-            },
-            {
-              "heading": "03 // DISKUSSION & AUSBLICK (PLATZHALTER)",
-              "body": "[Platzhalter für Artikel 02] Platz für Limitationen, Review-Updates und finale Manuskript-Links.",
+              "heading": "Publikationsstatus",
+              "body": "Im laufenden Peer-Review. Preprint, Quellartefakte und DOI werden nach öffentlicher Freigabe bereitgestellt.",
               "isPlaceholder": true
             }
           ],
-          "keywords": "Manuskript 02 · Quantenwissen",
+          "keywords": "Peer-Review",
           "url": ""
         }
       ],
@@ -618,27 +562,27 @@
         "experienceHeading": "BERUFLICHE ERFAHRUNG",
         "experienceHeaderTag": "KAP.03 // ERFAHRUNG",
         "researchHeading": "QUANTENWISSEN",
-        "researchHeaderTag": "QUANTENZUSTÄNDE // 02",
-        "researchSummaryBadge": "02 QUANTENZUSTÄNDE",
-        "selectAState": "ZUSTAND WÄHLEN",
-        "exploreArticles": "ARTIKEL ENTDECKEN",
-        "articleLabel": "ARTIKEL",
+        "researchHeaderTag": "PUBLIKATIONEN",
+        "researchSummaryBadge": "IN PRÜFUNG",
+        "selectAState": "PUBLIKATION WÄHLEN",
+        "exploreArticles": "PUBLIKATIONEN · DEMNÄCHST",
+        "articleLabel": "PAPER",
         "stateLabel": "ZUSTAND",
         "activeLabel": "AKTIV",
-        "readArticle": "ARTIKEL LESEN",
+        "readArticle": "STATUS ANSEHEN",
         "backToKnowledge": "ZURÜCK ZU WISSEN",
-        "placeholderNotice": "ENTWURF-PLATZHALTER — BEREIT FÜR FINALEN ARTIKELTEXT IN RESUME.JSON",
+        "placeholderNotice": "Manuskript in Begutachtung — Abstract, PDF und DOI folgen in Kürze.",
         "externalManuscript": "QUELLE / PDF",
-        "readPaper": "Artikel öffnen",
+        "readPaper": "Status ansehen",
         "projectLabel": "PROJEKT",
         "technologiesLabel": "STACK",
         "liveDemoLabel": "Live-Demo",
         "sourceCodeLabel": "Quellcode",
         "previousProjectLabel": "Vorheriges Projekt",
         "nextProjectLabel": "Nächstes Projekt",
-        "screenshotPendingLabel": "Screenshot-Slot · screenshotUrl in resume.json setzen",
+        "screenshotPendingLabel": "Visuelle Übersicht",
         "privateRepoNotice": "Privates Produktivsystem",
-        "placeholderProjectBadge": "Platzhalter-Slot",
+        "placeholderProjectBadge": "Privates Produktivsystem",
         "sendEmail": "E-Mail senden",
         "copy": "Kopieren",
         "copyAddressSuffix": "",

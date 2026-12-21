@@ -14,6 +14,8 @@ import {
   Layers,
   Network,
   Radio,
+  SlidersHorizontal,
+  Sparkles,
   Volume2,
   VolumeX,
   X,
@@ -116,6 +118,20 @@ export default function App() {
   const [cameraResetNonce, setCameraResetNonce] = useState(0);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [hudHidden, setHudHidden] = useState(false);
+  const [utilsOpen, setUtilsOpen] = useState(false);
+  const [liteMode, setLiteMode] = useState<boolean>(() => {
+    try {
+      const saved = window.localStorage.getItem('portfolio_lite_mode');
+      if (saved === '1') return true;
+      if (saved === '0') return false;
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const lowMem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+      const lowCores = navigator.hardwareConcurrency;
+      return Boolean(reduced || (typeof lowMem === 'number' && lowMem <= 2) || (typeof lowCores === 'number' && lowCores <= 2));
+    } catch {
+      return false;
+    }
+  });
   const [mobileLookMode, setMobileLookMode] = useState(false);
   const [lookHintHighlighted, setLookHintHighlighted] = useState(false);
   const [showSwipeNotif, setShowSwipeNotif] = useState(false);
@@ -153,6 +169,22 @@ export default function App() {
     setLocale((prev) => {
       if (prev !== nextLocale) ambientAudio.playPulse();
       return nextLocale;
+    });
+  }, []);
+
+  const handleToggleLiteMode = useCallback(() => {
+    ambientAudio.playPulse();
+    setLiteMode((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('portfolio_lite_mode', next ? '1' : '0');
+      } catch {
+        // Ignore storage restrictions
+      }
+      if (next) {
+        setMobileLookMode(false);
+      }
+      return next;
     });
   }, []);
 
@@ -218,6 +250,7 @@ export default function App() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setCvModalOpen(false);
+        setUtilsOpen(false);
         return;
       }
       if (e.key === 'h' || e.key === 'H') {
@@ -471,7 +504,7 @@ export default function App() {
         />
       )}
 
-      {/* Full-Viewport Obsidian & Pure Cyan 3D Engine */}
+      {/* Full-Viewport Obsidian & Pure Cyan 3D Engine (auto-falls back to calm 2D stage in Lite/non-WebGL mode) */}
       <ObsidianCyanScene
         scrollProgress={scrollProgress}
         pedestalMode={pedestalMode}
@@ -479,27 +512,29 @@ export default function App() {
         activeProjectIdx={activeProjectIdx}
         activeArticleIdx={activeArticleIdx}
         mobileLookMode={mobileLookMode}
+        liteMode={liteMode}
         onSelectArticle={handleSelectArticle}
         onOpenArticle={handleOpenArticleReader}
+        onSelectProject={handleSelectProject}
         onLoadProgress={handleLoadProgress}
         onTelemetryUpdate={handleTelemetryUpdate}
       />
 
-      {/* Subtle Pure Cyan Portal Warp Flash */}
+      {/* Subtle Obsidian-Teal Warp Edge Veil */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-10 bg-[#00FFFF]"
-        style={{ opacity: warpIntensity * 0.05, transition: 'opacity 60ms linear' }}
+        className="pointer-events-none fixed inset-0 z-10 bg-[#052a33]"
+        style={{ opacity: warpIntensity * 0.045, transition: 'opacity 90ms linear' }}
       />
 
-      {/* Portal Core Teleport Flash (pure-cyan energy saturation across Neuron, Reactor, Codex portals) */}
+      {/* Soft Cool-Cyan Warp Crossfade Veil (smooth, glare-free transitions across chapters) */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-40"
         style={{
           opacity: teleportFlash,
           background:
-            'radial-gradient(circle at center, #D8FFFF 0%, #00FFFF 42%, #091820 100%)',
+            'radial-gradient(circle at center, rgba(14, 118, 138, 0.56) 0%, rgba(6, 26, 38, 0.84) 55%, rgba(4, 8, 14, 0.95) 100%)',
         }}
       />
 
@@ -510,103 +545,179 @@ export default function App() {
           <div className="flex items-start justify-between gap-2 sm:gap-6 pr-2 sm:pr-10 md:pr-12">
             <div className="space-y-0.5 min-w-0 flex-1">
               <p className="font-mono-hud text-[11px] sm:text-xs font-medium tracking-wider sm:tracking-widest text-[#FFFFFF] truncate">
-                <ScrambleText text={activeChamber.hudTitle} />
+                <ScrambleText text={activeChamber.hudTitle} durationMs={350} />
               </p>
               <p className="font-mono-hud text-[9.5px] sm:text-[10px] tracking-wider text-[#00FFFF] truncate">
-                <ScrambleText text={activeChamber.sectionTag} durationMs={320} />
+                <ScrambleText text={activeChamber.sectionTag} durationMs={350} />
               </p>
             </div>
 
-            <div className="flex flex-col items-end gap-1.5 sm:gap-2 shrink-0">
-              <div className="flex items-center gap-2 sm:gap-4 text-right">
-                <div className="hidden sm:block space-y-0.5">
-                  <p className="font-mono-hud text-[11px] tracking-widest text-[#00FFFF]">
-                    {resume.identity.name.toUpperCase()}
-                  </p>
-                  <p className="font-mono-hud text-[10px] text-[#8A929A]">
-                    {resume.identity.role}
-                  </p>
-                </div>
-                {isOrbiting && !mobileLookMode && (
-                  <button
-                    type="button"
-                    onClick={() => setCameraResetNonce((n) => n + 1)}
-                    className="pointer-events-auto font-mono-hud text-[9.5px] sm:text-[10px] tracking-wider border border-[#8A929A]/50 bg-[#121417]/80 px-2 sm:px-2.5 py-1 text-[#FFFFFF] hover:border-[#00FFFF] hover:text-[#00FFFF] transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    {resume.ui.resetView}
-                  </button>
-                )}
-                <PWAInstallButton locale={locale} />
-                <LanguageSwitch locale={locale} onChange={handleChangeLocale} />
-              </div>
-
-              {/* Mobile-Only 3D Look-Around vs Vertical Scroll Switch */}
-              <div className="relative flex flex-col items-end md:hidden">
+            <div className="relative flex flex-col items-end gap-1.5 sm:gap-2 shrink-0">
+              <div className="flex items-center gap-2">
+                {/* Consolidated Single Controls Button (Language, Audio, 3D/2D Mode, Reset, Install) */}
                 <button
                   type="button"
-                  aria-pressed={mobileLookMode}
-                  onClick={handleToggleMobileLook}
-                  className={`pointer-events-auto inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 py-1 font-mono-hud text-[9.5px] font-medium tracking-[0.16em] transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00FFFF] ${
-                    mobileLookMode
-                      ? 'bg-gradient-to-b from-[#3BFFFF] via-[#00E4F2] to-[#00A8BD] text-[#04131B] shadow-[0_0_18px_rgba(0,255,255,0.65),inset_2px_2px_4px_rgba(0,48,60,0.35),inset_-2px_-2px_4px_rgba(255,255,255,0.55)]'
-                      : lookHintHighlighted
-                        ? 'border border-[#00FFFF] bg-[#06242E] text-[#00FFFF] shadow-[0_0_22px_rgba(0,255,255,0.8)] animate-pulse'
-                        : 'border border-white/14 bg-[#0D1218]/92 text-[#A8BCC9] shadow-[6px_8px_18px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-[#00FFFF]/60 hover:text-[#E6FFFF]'
+                  aria-expanded={utilsOpen}
+                  aria-label={locale === 'de' ? 'Einstellungen' : 'Controls'}
+                  onClick={() => {
+                    ambientAudio.playPulse();
+                    setUtilsOpen((prev) => !prev);
+                  }}
+                  className={`pointer-events-auto inline-flex min-h-[36px] items-center gap-2 rounded-full border px-3 py-1.5 font-mono-hud text-[10px] tracking-[0.14em] transition-all cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#00FFFF] ${
+                    utilsOpen
+                      ? 'border-[#00FFFF]/80 bg-[#07202b]/92 text-[#E8FFFF] shadow-[0_0_18px_rgba(0,229,255,0.22)]'
+                      : 'border-white/15 bg-[#090F16]/82 text-[#CBD9E5] hover:border-[#00FFFF]/55 hover:text-[#FFFFFF] backdrop-blur-[8px]'
                   }`}
                 >
-                  <Compass
-                    className={`w-3.5 h-3.5 ${mobileLookMode ? 'text-[#04131B]' : 'text-[#00FFFF]'}`}
-                    strokeWidth={2.2}
-                  />
-                  <span>
-                    {mobileLookMode
-                      ? locale === 'de'
-                        ? 'UMSCHAU AN'
-                        : 'LOOK ON'
-                      : locale === 'de'
-                        ? 'UMSCHAU'
-                        : 'LOOK 3D'}
+                  {utilsOpen ? (
+                    <X className="h-3.5 w-3.5 text-[#00FFFF]" />
+                  ) : (
+                    <SlidersHorizontal className="h-3.5 w-3.5 text-[#00FFFF]" />
+                  )}
+                  <span className="hidden sm:inline">
+                    {locale === 'de' ? 'MENÜ' : 'CONTROLS'}
                   </span>
                 </button>
-
-                {/* Horizontal-Swipe Guidance Notification Pointing Up at the Lit-Up Look Button */}
-                {showSwipeNotif && !mobileLookMode && (
-                  <div
-                    role="status"
-                    aria-live="polite"
-                    className="pointer-events-auto relative mt-2.5 w-[248px] rounded-xl border border-[#00FFFF]/75 bg-[#07121A]/96 p-3 text-left shadow-[0_12px_32px_rgba(0,0,0,0.88),0_0_24px_rgba(0,255,255,0.28)]"
-                  >
-                    {/* Upward connector triangle pointing to the Look-Around button */}
-                    <span
-                      aria-hidden="true"
-                      className="absolute -top-1.5 right-6 h-3 w-3 rotate-45 border-l border-t border-[#00FFFF]/75 bg-[#07121A]"
-                    />
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="space-y-1">
-                        <p className="font-mono-hud text-[9.5px] font-semibold tracking-[0.18em] text-[#00FFFF]">
-                          {locale === 'de' ? 'VERTIKAL SCROLLEN' : 'SCROLL DOWN TO MOVE'}
-                        </p>
-                        <p className="text-[11px] leading-snug text-[#DCEAF2]">
-                          {locale === 'de'
-                            ? 'Scrolle nach unten, um die Kapitel zu wechseln — oder tippe oben auf „UMSCHAU“, um dich frei umzusehen.'
-                            : 'You need to scroll down to move through the world — unless you want to look around, tap this button above.'}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        aria-label={resume.ui.closeModal}
-                        onClick={() => {
-                          setShowSwipeNotif(false);
-                          setLookHintHighlighted(false);
-                        }}
-                        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[#8A929A] hover:text-[#FFFFFF] cursor-pointer"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </div>
-                )}
               </div>
+
+              {/* Consolidated Secondary Utilities Drawer */}
+              {utilsOpen && (
+                <div
+                  role="dialog"
+                  aria-label={locale === 'de' ? 'Ansicht und Optionen' : 'View and utilities'}
+                  className="pointer-events-auto absolute top-[44px] right-0 z-50 w-[238px] rounded-2xl border border-[#00FFFF]/28 bg-[#070D14]/95 p-3.5 backdrop-blur-[14px] shadow-[0_18px_48px_rgba(0,0,0,0.85)] space-y-3"
+                >
+                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/10">
+                    <span className="font-mono-hud text-[9.5px] tracking-[0.16em] text-[#9BB0C2]">
+                      {locale === 'de' ? 'SPRACHE' : 'LANGUAGE'}
+                    </span>
+                    <LanguageSwitch locale={locale} onChange={handleChangeLocale} />
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono-hud text-[9.5px] tracking-[0.16em] text-[#9BB0C2]">
+                      {locale === 'de' ? 'AUDIO' : 'SOUND'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleToggleSound}
+                      className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full border border-white/15 bg-[#0C1620] px-2.5 py-1 font-mono-hud text-[9.5px] tracking-wider text-[#E0EFF8] hover:border-[#00FFFF]/60 transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      {soundEnabled ? (
+                        <Volume2 className="h-3.5 w-3.5 text-[#00FFFF]" />
+                      ) : (
+                        <VolumeX className="h-3.5 w-3.5 text-[#8A929A]" />
+                      )}
+                      <span>{soundEnabled ? resume.ui.audioOn : resume.ui.audioOff}</span>
+                    </button>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-mono-hud text-[9.5px] tracking-[0.16em] text-[#9BB0C2]">
+                      {locale === 'de' ? 'GRAFIK' : 'GRAPHICS'}
+                    </span>
+                    <button
+                      type="button"
+                      aria-pressed={liteMode}
+                      onClick={handleToggleLiteMode}
+                      className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono-hud text-[9.5px] tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
+                        liteMode
+                          ? 'border-[#00FFFF]/65 bg-[#082530] text-[#D8FFFF]'
+                          : 'border-white/15 bg-[#0C1620] text-[#E0EFF8] hover:border-[#00FFFF]/60'
+                      }`}
+                    >
+                      <Sparkles className="h-3 w-3 text-[#00FFFF]" />
+                      <span>{liteMode ? '2D LITE' : '3D FULL'}</span>
+                    </button>
+                  </div>
+
+                  {isOrbiting && !mobileLookMode && !liteMode && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCameraResetNonce((n) => n + 1);
+                        setUtilsOpen(false);
+                      }}
+                      className="w-full min-h-[34px] rounded-full border border-[#00FFFF]/40 bg-[#0A1822] px-3 py-1 font-mono-hud text-[9.5px] tracking-[0.14em] text-[#D8FFFF] hover:border-[#00FFFF] transition-colors cursor-pointer"
+                    >
+                      {resume.ui.resetView}
+                    </button>
+                  )}
+
+                  <div className="flex justify-end pt-0.5 empty:hidden">
+                    <PWAInstallButton locale={locale} />
+                  </div>
+                </div>
+              )}
+
+              {/* Mobile-Only 3D Look-Around vs Vertical Scroll Switch */}
+              {!liteMode && (
+                <div className="relative flex flex-col items-end md:hidden">
+                  <button
+                    type="button"
+                    aria-pressed={mobileLookMode}
+                    onClick={handleToggleMobileLook}
+                    className={`pointer-events-auto inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 py-1 font-mono-hud text-[9.5px] font-medium tracking-[0.16em] transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00FFFF] ${
+                      mobileLookMode
+                        ? 'bg-gradient-to-b from-[#3BFFFF] via-[#00E4F2] to-[#00A8BD] text-[#04131B] shadow-[0_0_18px_rgba(0,255,255,0.65),inset_2px_2px_4px_rgba(0,48,60,0.35),inset_-2px_-2px_4px_rgba(255,255,255,0.55)]'
+                        : lookHintHighlighted
+                          ? 'border border-[#00FFFF] bg-[#06242E] text-[#00FFFF] shadow-[0_0_22px_rgba(0,255,255,0.8)] animate-pulse'
+                          : 'border border-white/14 bg-[#0D1218]/92 text-[#A8BCC9] shadow-[6px_8px_18px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-[#00FFFF]/60 hover:text-[#E6FFFF]'
+                    }`}
+                  >
+                    <Compass
+                      className={`w-3.5 h-3.5 ${mobileLookMode ? 'text-[#04131B]' : 'text-[#00FFFF]'}`}
+                      strokeWidth={2.2}
+                    />
+                    <span>
+                      {mobileLookMode
+                        ? locale === 'de'
+                          ? 'UMSCHAU AN'
+                          : 'LOOK ON'
+                        : locale === 'de'
+                          ? 'UMSCHAU'
+                          : 'LOOK 3D'}
+                    </span>
+                  </button>
+
+                  {/* Horizontal-Swipe Guidance Notification Pointing Up at the Lit-Up Look Button */}
+                  {showSwipeNotif && !mobileLookMode && (
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      className="pointer-events-auto relative mt-2.5 w-[248px] rounded-xl border border-[#00FFFF]/75 bg-[#07121A]/96 p-3 text-left shadow-[0_12px_32px_rgba(0,0,0,0.88),0_0_24px_rgba(0,255,255,0.28)]"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="absolute -top-1.5 right-6 h-3 w-3 rotate-45 border-l border-t border-[#00FFFF]/75 bg-[#07121A]"
+                      />
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="space-y-1">
+                          <p className="font-mono-hud text-[9.5px] font-semibold tracking-[0.18em] text-[#00FFFF]">
+                            {locale === 'de' ? 'VERTIKAL SCROLLEN' : 'SCROLL DOWN TO MOVE'}
+                          </p>
+                          <p className="text-[11px] leading-snug text-[#DCEAF2]">
+                            {locale === 'de'
+                              ? 'Scrolle nach unten, um die Kapitel zu wechseln — oder tippe oben auf „UMSCHAU“, um dich frei umzusehen.'
+                              : 'You need to scroll down to move through the world — unless you want to look around, tap this button above.'}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          aria-label={resume.ui.closeModal}
+                          onClick={() => {
+                            setShowSwipeNotif(false);
+                            setLookHintHighlighted(false);
+                          }}
+                          className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[#8A929A] hover:text-[#FFFFFF] cursor-pointer"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
@@ -648,12 +759,22 @@ export default function App() {
             </div>
           )}
 
-          {/* Compact Rounded Download CV Pill with Animated Laser Border */}
+          {/* CH.01 Hero Identity Lockup + Compact Rounded Download CV Pill */}
           {genesisCvOpacity > 0.02 && !mobileLookMode && (
             <div
               style={{ opacity: genesisCvOpacity }}
-              className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-[max(78px,calc(env(safe-area-inset-bottom)+70px))] sm:bottom-[86px] flex items-center justify-center px-3"
+              className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-[max(76px,calc(env(safe-area-inset-bottom)+68px))] sm:bottom-[84px] flex flex-col items-center justify-center gap-2.5 sm:gap-3 px-3 text-center"
             >
+              <div className="pointer-events-auto space-y-1 drop-shadow-[0_2px_14px_rgba(0,0,0,0.92)]">
+                <h1 className="font-display-hud text-[19px] sm:text-[23px] font-semibold tracking-tight text-[#FFFFFF] leading-tight whitespace-nowrap">
+                  {resume.identity.name}
+                </h1>
+                <p className="font-mono-hud text-[9.5px] sm:text-[11px] tracking-[0.14em] text-[#A8F3FF] uppercase whitespace-nowrap">
+                  {locale === 'de'
+                    ? 'Fullstack KI-Entwickler · PyTorch / XAI / Next.js'
+                    : 'Fullstack AI Developer · PyTorch / XAI / Next.js'}
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => {
@@ -673,51 +794,35 @@ export default function App() {
                 />
 
                 {/* Compact Inner Obsidian-Cyan Pill */}
-                <span className="relative z-10 inline-flex items-center gap-2 overflow-hidden rounded-full bg-[#081018]/96 px-3 py-1 sm:px-3.5 sm:py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+                <span className="relative z-10 inline-flex items-center gap-2 overflow-hidden rounded-full bg-[#081018]/96 px-3.5 py-1.5 whitespace-nowrap shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
                   {/* Subtle Internal Light Sweep */}
                   <span
                     aria-hidden="true"
                     className="cv-shimmer-bar pointer-events-none absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-transparent via-[#00FFFF]/18 to-transparent"
                   />
 
-                  <span className="relative z-10 flex h-5 w-5 sm:h-6 sm:w-6 items-center justify-center rounded-full bg-[#00FFFF] text-[#050C16] shadow-[0_0_12px_rgba(0,255,255,0.6)] transition-transform duration-300 group-hover:scale-110">
+                  <span className="relative z-10 flex h-5 w-5 sm:h-6 sm:w-6 shrink-0 items-center justify-center rounded-full bg-[#00FFFF] text-[#050C16] shadow-[0_0_12px_rgba(0,255,255,0.6)] transition-transform duration-300 group-hover:scale-110">
                     <Download className="w-3 h-3 stroke-[2.4]" />
                   </span>
 
-                  <span className="relative z-10 font-display-hud text-[11px] sm:text-xs font-medium tracking-wide text-[#FFFFFF] whitespace-nowrap group-hover:text-[#D8FFFF] transition-colors">
+                  <span className="relative z-10 font-display-hud text-[11px] sm:text-xs font-medium tracking-wide text-[#FFFFFF] whitespace-nowrap shrink-0 leading-none group-hover:text-[#D8FFFF] transition-colors">
                     {resume.ui.downloadCv}
                   </span>
 
-                  <span className="relative z-10 rounded-full border border-[#00FFFF]/40 bg-[#00FFFF]/10 px-1.5 py-0.5 font-mono-hud text-[8px] tracking-widest text-[#00FFFF]">
-                    EN / DE
+                  <span className="relative z-10 inline-flex items-center justify-center rounded-full border border-[#00FFFF]/40 bg-[#00FFFF]/10 px-2 py-0.5 font-mono-hud text-[8.5px] leading-none tracking-wider text-[#00FFFF] whitespace-nowrap shrink-0">
+                    EN&nbsp;/&nbsp;DE
                   </span>
                 </span>
               </button>
             </div>
           )}
 
-          {/* Bottom Row: Quiet Sound Toggle Left + Cohesive Obsidian-Cyan Pill Dock Center + Progress Readout Right */}
-          <div className="relative flex items-center justify-between gap-2">
-            <button
-              type="button"
-              onClick={handleToggleSound}
-              className="pointer-events-auto inline-flex min-h-[38px] min-w-[34px] items-center justify-center sm:justify-start gap-1.5 font-mono-hud text-[10px] tracking-wider text-[#8A929A] hover:text-[#00FFFF] transition-colors cursor-pointer shrink-0"
-              aria-label="Toggle ambient sound"
-            >
-              {soundEnabled ? (
-                <Volume2 className="w-4 h-4 text-[#00FFFF]" />
-              ) : (
-                <VolumeX className="w-4 h-4" />
-              )}
-              <span className="hidden sm:inline">
-                {soundEnabled ? resume.ui.audioOn : resume.ui.audioOff}
-              </span>
-            </button>
-
+          {/* Bottom Row: Clean Centered Chapter Dock + Subtle Progress Readout */}
+          <div className="relative flex items-center justify-end gap-2">
             {/* Centered Minimal Dark Neumorphic Pill Dock (01..06 Icon Switcher) */}
             <nav
               aria-label="Chapter Navigation"
-              className="pointer-events-auto absolute left-1/2 -translate-x-1/2 bottom-0 inline-flex items-center gap-1 min-[400px]:gap-1.5 sm:gap-2 rounded-full border border-white/[0.07] bg-[#0D1218]/95 px-1.5 min-[400px]:px-2 py-1 min-[400px]:py-1.5 shadow-[8px_10px_22px_rgba(0,0,0,0.84),-3px_-3px_10px_rgba(255,255,255,0.045),inset_0_1px_0_rgba(255,255,255,0.06)]"
+              className="pointer-events-auto select-none absolute left-1/2 -translate-x-1/2 bottom-0 inline-flex items-center gap-1 min-[400px]:gap-1.5 sm:gap-2 rounded-full border border-white/[0.07] bg-[#0D1218]/92 px-1.5 min-[400px]:px-2 py-1 min-[400px]:py-1.5 shadow-[8px_10px_22px_rgba(0,0,0,0.84),-3px_-3px_10px_rgba(255,255,255,0.045),inset_0_1px_0_rgba(255,255,255,0.06)]"
             >
               {DETAILED_CHAMBERS.map((ch, idx) => {
                 const isActive = idx === activeChamberIdx;
@@ -745,7 +850,7 @@ export default function App() {
               })}
             </nav>
 
-            <span className="font-mono-hud text-[9.5px] sm:text-[10px] text-[#00FFFF] w-8 sm:w-9 text-right shrink-0">
+            <span className="font-mono-hud text-[9.5px] sm:text-[10px] text-[#7FCBD6]/80 w-8 sm:w-9 text-right shrink-0 tabular-nums">
               {String(Math.round(scrollProgress * 100)).padStart(3, '0')}%
             </span>
           </div>
@@ -842,13 +947,14 @@ export default function App() {
         onReadArticle={handleOpenArticleReader}
       />
 
-      {/* CH.04 // Project Showcase Interactive 3D Portfolio Slider */}
+      {/* CH.04 // Project Showcase Interactive GPU Server Corridor */}
       <ProjectShowcaseSlider
         resume={resume}
         visible={!hudHidden && projectsReveal > 0.015}
         revealAmount={projectsReveal}
         activeProjectIdx={activeProjectIdx}
         onSelectProject={handleSelectProject}
+        onJumpToContact={() => handleJumpChamber(5)}
       />
 
       {/* CH.05 // Quantum Knowledge Full Article Reader Modal */}

@@ -222,10 +222,14 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
   };
 
   if (activeCard === 'contact') {
-    const activeFigure = resume.stageFigures[pedestalMode];
-    const telHref = `tel:${resume.identity.phone.replace(/[^\d+]/g, '')}`;
+    const hasPhone = Boolean(resume.identity.phone?.trim());
+    const hasLinkedin = Boolean(resume.identity.linkedinUrl?.trim());
+    const isGerman = ui.sendEmail.toLowerCase().includes('senden');
+    const effectiveMode: PedestalMode = pedestalMode === 'phone' && !hasPhone ? 'email' : pedestalMode;
+    const activeFigure = resume.stageFigures[effectiveMode];
+    const telHref = `tel:${(resume.identity.phone ?? '').replace(/[^\d+]/g, '')}`;
 
-    const pedestalModes: {
+    const allPedestalModes: {
       id: PedestalMode;
       label: string;
       shortLabel: string;
@@ -235,7 +239,7 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
         id: 'email',
         label: resume.stageFigures.email.label,
         shortLabel: resume.stageFigures.email.shortLabel,
-        preview: resume.identity.email,
+        preview: isGerman ? 'Direktmail' : 'Direct Mail',
       },
       {
         id: 'phone',
@@ -262,6 +266,7 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
         preview: resume.stageFigures.form.preview ?? resume.stageFigures.form.title,
       },
     ];
+    const pedestalModes = allPedestalModes.filter((m) => m.id !== 'phone' || hasPhone);
 
     return (
       <div
@@ -285,7 +290,7 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
             <span aria-hidden="true" className="pointer-events-none absolute -bottom-[1px] -right-[1px] h-3.5 w-3.5 border-b-2 border-r-2 border-[#00FFFF]" />
 
             <div className="max-h-[calc(100dvh-14.2rem)] md:max-h-none overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y p-3.5 sm:p-6">
-              {pedestalMode === 'email' && (
+              {effectiveMode === 'email' && (
                 <div className="space-y-3 sm:space-y-4">
                   <div className="flex items-center justify-between gap-2 border-b border-[#8A929A]/25 pb-2.5 sm:pb-3">
                     <div className="inline-flex items-center gap-2 text-xs font-medium tracking-wider uppercase text-[#00FFFF]">
@@ -340,7 +345,7 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
                 </div>
               )}
 
-              {pedestalMode === 'phone' && (
+              {effectiveMode === 'phone' && hasPhone && (
                 <div className="space-y-2 sm:space-y-4">
                   <div className="flex items-center justify-between gap-2 border-b border-[#8A929A]/25 pb-2 sm:pb-3">
                     <div className="inline-flex items-center gap-2 text-xs font-medium tracking-wider uppercase text-[#00FFFF]">
@@ -453,16 +458,27 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
                     </p>
                   </div>
 
-                  <a
-                    href={resume.identity.linkedinUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[40px] sm:min-h-[48px] w-full items-center justify-center gap-2 bg-[#00FFFF] px-4 py-2 text-xs sm:text-sm font-semibold text-[#060A0F] hover:bg-[#D8FFFF] transition-colors focus-visible:outline-2 focus-visible:outline-[#FFFFFF]"
-                  >
-                    <Linkedin className="w-4 h-4" />
-                    <span className="whitespace-nowrap">{ui.connectOnLinkedin}</span>
-                    <ArrowUpRight className="w-4 h-4" />
-                  </a>
+                  {hasLinkedin ? (
+                    <a
+                      href={resume.identity.linkedinUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[40px] sm:min-h-[48px] w-full items-center justify-center gap-2 bg-[#00FFFF] px-4 py-2 text-xs sm:text-sm font-semibold text-[#060A0F] hover:bg-[#D8FFFF] transition-colors focus-visible:outline-2 focus-visible:outline-[#FFFFFF]"
+                    >
+                      <Linkedin className="w-4 h-4" />
+                      <span className="whitespace-nowrap">{ui.connectOnLinkedin}</span>
+                      <ArrowUpRight className="w-4 h-4" />
+                    </a>
+                  ) : (
+                    <div className="inline-flex min-h-[40px] sm:min-h-[46px] w-full items-center justify-center gap-2 border border-[#8A929A]/45 bg-[#090F17]/90 px-4 py-2 font-mono-hud text-[11px] tracking-wider text-[#9CA6B0]">
+                      <Linkedin className="w-4 h-4 text-[#00FFFF]/70" />
+                      <span>
+                        {isGerman
+                          ? 'LinkedIn-Link wird in Kürze ergänzt'
+                          : 'LinkedIn URL coming soon'}
+                      </span>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -568,11 +584,17 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
           </div>
         </div>
 
-        {/* Big, Noticeable 5-Button Bottom Contact & Figure Switcher Dock */}
+        {/* Subtle Dark Gradient Scrim Behind Bottom Contact Dock */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-x-0 bottom-0 h-44 -z-10 bg-gradient-to-t from-[#05080D]/92 via-[#05080D]/55 to-transparent"
+        />
+
+        {/* Big, Noticeable Bottom Contact & Figure Switcher Dock */}
         <div className="pointer-events-auto mx-auto w-full max-w-[980px] pt-1">
-          <div className="grid grid-cols-5 gap-1.5 sm:gap-2.5">
+          <div className={`grid ${hasPhone ? 'grid-cols-5' : 'grid-cols-4'} gap-1.5 sm:gap-2.5`}>
             {pedestalModes.map((m) => {
-              const isActive = pedestalMode === m.id;
+              const isActive = effectiveMode === m.id;
               const Icon =
                 m.id === 'email'
                   ? Mail
@@ -637,8 +659,8 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
 
   const cardWidthClass =
     activeCard === 'experience'
-      ? 'w-full md:w-[46%] lg:w-[43%] max-w-[530px]'
-      : 'w-full md:w-[45%] lg:w-[42%] max-w-[490px]';
+      ? 'w-full md:w-[49%] lg:w-[45%] max-w-[580px]'
+      : 'w-full md:w-[47%] lg:w-[44%] max-w-[540px]';
 
   // CH.02 About Me -> RIGHT desktop; CH.03 Experience -> LEFT desktop; CH.04 Research -> RIGHT desktop
   const isLeftAlignedDesktop = activeCard === 'experience';
@@ -663,15 +685,26 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
     willChange: 'transform, opacity',
   };
 
+  const scrimClass = isLeftAlignedDesktop
+    ? 'bg-gradient-to-t from-[#05080D]/82 via-[#05080D]/48 to-transparent md:bg-gradient-to-r md:from-[#04070C]/78 md:via-[#04070C]/32 md:to-transparent'
+    : 'bg-gradient-to-t from-[#05080D]/82 via-[#05080D]/48 to-transparent md:bg-gradient-to-l md:from-[#04070C]/78 md:via-[#04070C]/32 md:to-transparent';
+
   return (
     <div
       aria-live="polite"
       className={`pointer-events-none fixed inset-0 z-30 flex items-end md:items-center ${wrapperAlignClass} pl-3.5 pr-11 pt-[max(5.5rem,calc(env(safe-area-inset-top)+4.8rem))] pb-[max(4.9rem,calc(env(safe-area-inset-bottom)+4.3rem))] sm:pl-6 sm:pr-14 sm:pb-24`}
     >
+      {/* Smooth backdrop scrim dimming high-frequency background motion behind open reading drawers */}
+      <div
+        aria-hidden="true"
+        style={{ opacity: revealAmount }}
+        className={`pointer-events-none fixed inset-0 -z-10 ${scrimClass} transition-opacity duration-300`}
+      />
+
       <div
         style={animStyle}
         data-scroll-card="true"
-        className={`relative ${cardWidthClass} border border-[#00FFFF]/45 bg-[#080C12]/94 pointer-events-auto shadow-[0_14px_48px_rgba(0,0,0,0.78)]`}
+        className={`relative ${cardWidthClass} border border-[#00FFFF]/42 bg-[#060B11]/96 md:bg-[#060B11]/92 md:backdrop-blur-[14px] pointer-events-auto shadow-[0_18px_56px_rgba(0,0,0,0.86)]`}
       >
         {/* Crisp Pure Cyan Corner Reticles */}
         <span aria-hidden="true" className="pointer-events-none absolute -top-[1px] -left-[1px] h-3.5 w-3.5 border-t-2 border-l-2 border-[#00FFFF]" />
@@ -683,9 +716,9 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
         {/* CH.02 // ABOUT ME                                                  */}
         {/* ================================================================= */}
         {activeCard === 'about' && (
-          <div className="p-3.5 sm:p-5 md:p-6 max-h-[52dvh] sm:max-h-[56dvh] md:max-h-none overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y flex flex-col justify-between gap-2.5 sm:gap-4">
-            <div className="flex items-start sm:items-center gap-3 sm:gap-4 border-b border-[#8A929A]/25 pb-3 sm:pb-4">
-              <div className="relative h-[62px] w-[62px] sm:h-[86px] sm:w-[86px] shrink-0 overflow-hidden border border-[#00FFFF]/55 bg-[#06090D]">
+          <div className="p-2.5 sm:p-5 md:p-6 max-h-[calc(100dvh-10.8rem)] md:max-h-none overflow-y-auto md:overflow-visible overflow-x-hidden overscroll-contain touch-pan-y flex flex-col justify-between gap-2 sm:gap-4">
+            <div className="flex items-center gap-2.5 sm:gap-4 border-b border-[#8A929A]/25 pb-2 sm:pb-4">
+              <div className="relative h-[50px] w-[50px] sm:h-[86px] sm:w-[86px] shrink-0 overflow-hidden border border-[#00FFFF]/55 bg-[#06090D]">
                 {hasPhoto ? (
                   <>
                     <HoloGridBackdrop />
@@ -709,64 +742,64 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
                 />
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute bottom-0.5 right-1 z-20 bg-[#06090D]/75 px-1 font-mono-hud text-[8px] tracking-wider text-[#00FFFF] drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]"
+                  className="pointer-events-none absolute bottom-0.5 right-1 z-20 bg-[#06090D]/75 px-1 font-mono-hud text-[7px] sm:text-[8px] tracking-wider text-[#00FFFF] drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]"
                 >
                   {resume.identity.avatarCaption}
                 </span>
               </div>
 
-              <div className="min-w-0 flex-1 space-y-1">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="font-display-hud text-xl sm:text-2xl font-medium tracking-tight text-[#FFFFFF]">
+              <div className="min-w-0 flex-1 space-y-0.5 sm:space-y-1">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
+                  <h2 className="font-display-hud text-[15.5px] sm:text-2xl font-medium tracking-tight text-[#FFFFFF] leading-tight">
                     {resume.identity.name}
                   </h2>
-                  <span className="font-mono-hud text-[10px] tracking-widest text-[#00FFFF] border border-[#00FFFF]/50 bg-[#00FFFF]/12 px-2 py-0.5 shrink-0">
+                  <span className="font-mono-hud text-[8px] sm:text-[10px] tracking-wider sm:tracking-widest text-[#00FFFF] border border-[#00FFFF]/50 bg-[#00FFFF]/12 px-1.5 sm:px-2 py-0.5 whitespace-nowrap shrink-0 leading-none">
                     {resume.identity.availability}
                   </span>
                 </div>
-                <p className="font-mono-hud text-xs text-[#D8FFFF]/95 leading-snug">
+                <p className="font-mono-hud text-[10.5px] sm:text-xs text-[#D8FFFF]/95 leading-tight">
                   {resume.identity.role}
                 </p>
-                <p className="font-mono-hud text-[11px] tracking-wider text-[#9CA6B0]">
+                <p className="font-mono-hud text-[9.5px] sm:text-[11px] tracking-wider text-[#9CA6B0] leading-tight">
                   {resume.identity.location}
                 </p>
               </div>
             </div>
 
-            <p className="text-[13.5px] sm:text-[15px] leading-relaxed text-[#E8F0F4] my-auto">
+            <p className="text-[11px] sm:text-[15px] leading-[1.34] sm:leading-relaxed text-[#E8F0F4]">
               {resume.about.summary}
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 border-t border-[#8A929A]/25 pt-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 sm:gap-2.5 border-t border-[#8A929A]/25 pt-2 sm:pt-3">
               <div className="min-w-0 space-y-0.5">
-                <p className="font-mono-hud text-[9.5px] tracking-widest text-[#00FFFF]">
+                <p className="font-mono-hud text-[8.5px] sm:text-[9.5px] tracking-widest text-[#00FFFF] leading-none">
                   {ui.educationLabel}
                 </p>
-                <p className="text-xs font-medium text-[#FFFFFF] truncate">
+                <p className="text-[10.5px] sm:text-xs font-medium text-[#FFFFFF] leading-snug">
                   {resume.about.education.degree}
                 </p>
-                <p className="font-mono-hud text-[10px] text-[#9CA6B0] truncate">
+                <p className="font-mono-hud text-[9px] sm:text-[10px] text-[#9CA6B0] leading-snug">
                   {resume.about.education.institution} · {resume.about.education.period}
                 </p>
-                <p className="font-mono-hud text-[9.5px] text-[#D8FFFF]/85">
+                <p className="font-mono-hud text-[8.5px] sm:text-[9.5px] text-[#D8FFFF]/85 leading-snug">
                   {resume.about.education.equivalency}
                 </p>
               </div>
 
-              <div className="min-w-0 space-y-1">
-                <div>
-                  <p className="font-mono-hud text-[9.5px] tracking-widest text-[#00FFFF]">
+              <div className="min-w-0 grid grid-cols-2 sm:grid-cols-1 gap-x-2.5 gap-y-1 pt-0.5 sm:pt-0">
+                <div className="min-w-0 space-y-0.5">
+                  <p className="font-mono-hud text-[8.5px] sm:text-[9.5px] tracking-widest text-[#00FFFF] leading-none">
                     {ui.certificateLabel}
                   </p>
-                  <p className="text-xs font-medium text-[#FFFFFF] truncate">
+                  <p className="text-[10px] sm:text-xs font-medium text-[#FFFFFF] leading-snug">
                     {resume.about.certificate.title} — {resume.about.certificate.issuer}
                   </p>
                 </div>
-                <div>
-                  <p className="font-mono-hud text-[9.5px] tracking-widest text-[#00FFFF]">
+                <div className="min-w-0 space-y-0.5">
+                  <p className="font-mono-hud text-[8.5px] sm:text-[9.5px] tracking-widest text-[#00FFFF] leading-none">
                     {ui.languagesLabel}
                   </p>
-                  <p className="font-mono-hud text-[10px] text-[#CBD5E1] leading-snug">
+                  <p className="font-mono-hud text-[9px] sm:text-[10px] text-[#CBD5E1] leading-snug">
                     {resume.about.languages.map((lang) => `${lang.name} (${lang.level})`).join(' · ')}
                   </p>
                 </div>
@@ -779,30 +812,27 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
         {/* CH.03 // EXPERIENCE ONLY (nothing else)                            */}
         {/* ================================================================= */}
         {activeCard === 'experience' && (
-          <div className="max-h-[43dvh] sm:max-h-[46dvh] md:max-h-none overflow-y-auto overflow-x-hidden md:overflow-visible overscroll-contain touch-pan-y p-3.5 sm:p-4 md:p-5 space-y-2.5">
+          <div className="max-h-[48dvh] sm:max-h-[50dvh] md:max-h-none overflow-y-auto overflow-x-hidden md:overflow-visible overscroll-contain touch-pan-y p-3.5 sm:p-4 md:p-5 space-y-2.5">
             <div className="flex items-center justify-between border-b border-[#8A929A]/25 pb-1.5">
               <p className="font-mono-hud text-[10px] tracking-widest text-[#00FFFF]">
                 {ui.experienceHeading}
               </p>
-              <span className="font-mono-hud text-[9px] tracking-wider text-[#8A929A]">
-                {ui.experienceHeaderTag}
-              </span>
             </div>
 
             <div className="space-y-2.5">
               {resume.experience.map((exp) => (
                 <div
                   key={exp.company}
-                  className="min-w-0 border border-[#8A929A]/25 bg-[#090D12]/80 px-3.5 py-2.5 space-y-1"
+                  className="min-w-0 border border-[#8A929A]/25 bg-[#090D12]/80 px-3 sm:px-3.5 py-2.5 space-y-1"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono-hud text-[10px]">
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 font-mono-hud text-[10px]">
                     <span className="text-[#00FFFF] shrink-0">{exp.period}</span>
-                    <span className="text-[#9CA6B0] truncate">{exp.company}</span>
+                    <span className="text-[#9CA6B0] break-words sm:truncate">{exp.company}</span>
                   </div>
                   <p className="font-display-hud text-sm font-medium text-[#FFFFFF]">
                     {exp.role}
                   </p>
-                  <p className="text-[12px] leading-snug text-[#CBD5E1] break-words">
+                  <p className="text-[11.5px] sm:text-[12px] leading-snug text-[#CBD5E1] break-words">
                     {exp.detail}
                   </p>
                   <p className="font-mono-hud text-[9.5px] text-[#8A929A] pt-0.5 break-words">

@@ -108,7 +108,8 @@ export interface ResumeProject {
   screenshotUrl: string;
   screenshotAlt?: string;
   isPlaceholder?: boolean;
-  placeholderNote?: string;
+  nodeCode?: string;
+  telemetry?: string;
 }
 
 export interface ResumeUiStrings {

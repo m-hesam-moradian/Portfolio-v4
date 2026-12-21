@@ -315,15 +315,15 @@ export const ProjectPreviewMedia: React.FC<ProjectPreviewMediaProps> = ({
   }
 
   return (
-    <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#050B13]/26 select-none">
-      {/* Crisp architectural coordinate backdrop */}
+    <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#0a121b]/32 select-none">
+      {/* Recessed precision coordinate mesh matching the 3D floor grid */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage:
-            'linear-gradient(to right, rgba(0, 255, 255, 0.065) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 255, 255, 0.065) 1px, transparent 1px)',
-          backgroundSize: '32px 32px',
+            'linear-gradient(to right, rgba(130, 210, 228, 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(130, 210, 228, 0.06) 1px, transparent 1px)',
+          backgroundSize: '30px 30px',
           transform: isActive
             ? `translate3d(${(parallaxX * 6).toFixed(2)}px, ${(parallaxY * 5).toFixed(2)}px, 0)`
             : undefined,
@@ -331,14 +331,14 @@ export const ProjectPreviewMedia: React.FC<ProjectPreviewMediaProps> = ({
         }}
       />
 
-      {/* Top-down cyan studio rim glow */}
+      {/* Upward optical lens wash matching the central white-cyan projector core below */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background: isActive
-            ? 'radial-gradient(ellipse at 50% 0%, rgba(0, 255, 255, 0.16) 0%, rgba(6, 12, 20, 0) 70%)'
-            : 'radial-gradient(ellipse at 50% 0%, rgba(0, 255, 255, 0.11) 0%, rgba(6, 12, 20, 0) 68%)',
+            ? 'radial-gradient(ellipse at 50% 108%, rgba(190, 255, 255, 0.16) 0%, rgba(0, 229, 255, 0.07) 34%, rgba(10, 18, 28, 0) 68%), radial-gradient(ellipse at 50% 0%, rgba(140, 178, 204, 0.1) 0%, rgba(10, 18, 28, 0) 56%)'
+            : 'radial-gradient(ellipse at 50% 108%, rgba(150, 240, 255, 0.11) 0%, rgba(10, 18, 28, 0) 64%)',
         }}
       />
 
@@ -357,11 +357,11 @@ export const ProjectPreviewMedia: React.FC<ProjectPreviewMediaProps> = ({
         <ArchitecturalSchematic projectId={project.id} isActive={isActive} />
       </div>
 
-      {/* Subtle Scanline Micro-Texture */}
+      {/* Ultra-subtle optical glass micro-texture */}
       {isActive && (
         <div
           aria-hidden="true"
-          className="holo-scanlines pointer-events-none absolute inset-0 opacity-16"
+          className="holo-scanlines pointer-events-none absolute inset-0 opacity-10"
         />
       )}
     </div>

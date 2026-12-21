@@ -1021,19 +1021,22 @@ export function buildDriftChamber(glowTex: THREE.CanvasTexture, lowDetail = fals
       ringInstanced.instanceMatrix.needsUpdate = true;
       auraInstanced.instanceMatrix.needsUpdate = true;
 
+      // Smooth radial Fresnel cyan fade as camera approaches hero exit neuron (prevents near-plane sphere/spoke clipping)
+      const heroExitFade = 1 - THREE.MathUtils.smoothstep(enter, 0.56, 0.94);
+
       // Update Center Hero Round Neuron Assembly (stays aligned cleanly in its middle bottleneck slot)
       if (heroIdx >= 0) {
         heroGroup.position.copy(neurons[heroIdx].livePos);
-        heroGroup.scale.setScalar(1.0);
+        heroGroup.scale.setScalar(1.0 + enter * 0.22);
         heroGroup.rotation.y = neuralSimTime * 0.2 + pointerX * 0.15 * tiltScale;
 
         heroRingA.rotation.z = neuralSimTime * 0.5;
         heroRingB.rotation.y = -neuralSimTime * 0.4;
         heroRingC.rotation.x = neuralSimTime * 0.34;
-        heroOuterMat.opacity = 0.3 * reveal * activeDim;
-        heroRingAMat.opacity = 0.65 * reveal * activeDim;
-        heroCoreMat.opacity = 0.88 * reveal * activeDim;
-        heroGlowMat.opacity = 0.34 * reveal * activeDim;
+        heroOuterMat.opacity = 0.26 * reveal * activeDim * heroExitFade;
+        heroRingAMat.opacity = 0.65 * reveal * activeDim * heroExitFade;
+        heroCoreMat.opacity = 0.88 * reveal * activeDim * heroExitFade;
+        heroGlowMat.opacity = (0.34 * heroExitFade + Math.sin(enter * Math.PI) * 0.22) * reveal * activeDim;
       }
 
       // Sync smooth 3D cylindrical synaptic filaments
@@ -1255,8 +1258,8 @@ export function buildIrisChamber(
         // 2) Sheared turbulent gaseous plasma clouds bent smoothly around the sphere
         //    (constant spiral pitch prevents unbounded concentric ring wind-up over time)
         float shear = 2.65 * log(max(rw, 1.02));
-        float flow1 = ang + shear - uTime * (0.22 + uFly * 0.42);
-        float flow2 = ang + shear * 0.58 - uTime * (0.13 + uFly * 0.26);
+        float flow1 = ang + shear - uTime * 0.18;
+        float flow2 = ang + shear * 0.58 - uTime * 0.11;
 
         float warp = fbm3(vec3(cos(ang) * 1.65, sin(ang) * 1.65, rw * 1.85 - uTime * 0.09));
         float turbA = fbm3(vec3(cos(flow1) * 1.55, sin(flow1) * 1.55, (rw + warp * 0.28) * 3.1 - uTime * 0.05));
@@ -1361,9 +1364,8 @@ export function buildIrisChamber(
         vec3 pos = position;
         float r = length(pos.xz);
         float ang = atan(pos.z, pos.x);
-        // Subtle organic vertical gas thickness wave
-        pos.y += sin(ang * 2.0 + r * 1.15 - uTime * 0.45) * 0.032 * smoothstep(1.3, 5.2, r);
-        pos *= 1.0 + uFly * 0.48;
+        // Subtle organic vertical gas thickness wave (stays calm & independent of scroll)
+        pos.y += sin(ang * 2.0 + r * 1.15 - uTime * 0.36) * 0.032 * smoothstep(1.3, 5.2, r);
         vLocalPos = pos;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
       }
@@ -1382,8 +1384,8 @@ export function buildIrisChamber(
         // (eliminates concentric ring wind-up as uTime advances)
         float logR = log(max(r, 1.02));
         float spiralPitch = 3.1 * logR;
-        float flowA = ang + spiralPitch - uTime * 0.22 * (1.0 + uFly * 1.15);
-        float flowB = ang + spiralPitch * 0.58 - uTime * 0.13 * (1.0 + uFly * 0.85);
+        float flowA = ang + spiralPitch - uTime * 0.18;
+        float flowB = ang + spiralPitch * 0.58 - uTime * 0.11;
 
         float warp = fbm3(vec3(cos(ang) * 1.5, sin(ang) * 1.5, logR * 2.4 + uTime * 0.08));
         float cloudMain = fbm3(vec3(cos(flowA) * 1.65, sin(flowA) * 1.65, (logR + warp * 0.28) * 3.4 + uTime * 0.06));
@@ -1455,7 +1457,7 @@ export function buildIrisChamber(
       uniform float uFly;
       varying vec3 vLocalPos;
       void main() {
-        vec3 pos = position * (1.0 + uFly * 0.48);
+        vec3 pos = position;
         vLocalPos = pos;
         gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
       }
@@ -1524,31 +1526,31 @@ export function buildIrisChamber(
     infallThreshold: number;
   }
 
-  // Jittered non-uniform radial/angular spread so skills never look like a rigid pattern or sync up
+  // Organized into 3 non-overlapping balanced orbital shells (wider clearance from event horizon & each other)
   const count = effectiveSkills.length;
-  const sectorOrder = effectiveSkills.map((_, idx) => idx);
-  for (let i = sectorOrder.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    const tmp = sectorOrder[i];
-    sectorOrder[i] = sectorOrder[j];
-    sectorOrder[j] = tmp;
-  }
-
+  const skillPickTargets: THREE.Object3D[] = [];
   const skillNodes: AttractedSkillNode[] = [];
+  const clusterAngles = [
+    [-2.45, -1.92], // Cluster A: Upper-left / crown arc
+    [-0.58, 0.08],  // Cluster B: Right flank arc
+    [0.82, 1.48],   // Cluster C: Lower-right arc
+  ];
 
   effectiveSkills.forEach((skill, idx) => {
-    // Non-patterned radii & scattered angular sectors (avoiding overlap without looking ordered)
-    const sector = sectorOrder[idx];
-    const baseRadius = count === 1 ? 3.2 : 2.55 + rng() * 1.45;
+    const clusterIdx = idx % 3;
+    const slotInCluster = Math.floor(idx / 3);
+    const arc = clusterAngles[clusterIdx];
+    const baseRadius = count === 1 ? 3.55 : 3.15 + clusterIdx * 0.42 + slotInCluster * 0.46;
     const phase =
-      ((sector + 0.18 + rng() * 0.64) / Math.max(1, count)) * Math.PI * 2;
-    const speed = 0.09 + rng() * 0.21; // genuinely distinct unsynced orbital speeds
-    const eccentricity = 0.76 + rng() * 0.36;
+      THREE.MathUtils.lerp(arc[0], arc[1], slotInCluster === 0 ? 0.25 : 0.78) +
+      (rng() - 0.5) * 0.14;
+    const speed = 0.045 + clusterIdx * 0.015; // calm, stately orbital motion
+    const eccentricity = 0.88 + (clusterIdx % 2) * 0.06;
 
-    // Distinct asymmetric 3D inclinations (each node on its own tilted plane, not flat system rings)
-    const baseTiltX = (rng() - 0.5) * 0.88;
-    const baseTiltY = rng() * Math.PI * 2;
-    const baseTiltZ = (rng() - 0.5) * 0.82;
+    // Gentle orbital tilts so badges remain separated in screen space without stacking behind each other
+    const baseTiltX = (clusterIdx - 1) * 0.22;
+    const baseTiltY = (clusterIdx - 1) * 0.18;
+    const baseTiltZ = (clusterIdx - 1) * 0.14;
 
     const orbitGroup = new THREE.Group();
     orbitGroup.rotation.set(baseTiltX, baseTiltY, baseTiltZ);
@@ -1566,6 +1568,8 @@ export function buildIrisChamber(
       metalness: 0.78,
     });
     const nodeMesh = new THREE.Mesh(nodeGeo, nodeMat);
+    nodeMesh.userData.skillIndex = idx;
+    skillPickTargets.push(nodeMesh);
     const nodeEdgeMat = new THREE.LineBasicMaterial({
       color: accent,
       transparent: true,
@@ -1589,18 +1593,18 @@ export function buildIrisChamber(
     nodePivot.add(haloSprite);
     disposables.push(haloMat);
 
-    // High-contrast dark-backed Key Skill label sprite (NO string tether to black hole)
+    // Clean Key Skill label sprite (dims automatically when Experience drawer is open; pops crisp on hover/focus)
     const { tex: labelTex, aspect } = createSkillPlanetLabelTexture(skill.name, skill.color);
     const labelMat = new THREE.SpriteMaterial({
       map: labelTex,
       transparent: true,
-      opacity: 0.98,
+      opacity: 0.0,
       depthWrite: false,
       depthTest: true,
     });
     const labelSprite = new THREE.Sprite(labelMat);
     labelSprite.renderOrder = 12;
-    const labelH = 0.33;
+    const labelH = 0.29;
     labelSprite.scale.set(labelH * aspect, labelH, 1);
     labelSprite.position.set(0, 0.34, 0);
     nodePivot.add(labelSprite);
@@ -1624,7 +1628,7 @@ export function buildIrisChamber(
       bobPhase: rng() * Math.PI * 2,
       spinX: 0.35 + rng() * 0.9,
       spinY: 0.55 + rng() * 1.1,
-      infallSwirl: 2.6 + rng() * 3.1, // each skill spirals inward at its own rate on scroll
+      infallSwirl: 1.85 + rng() * 1.55, // graceful inward spiral into the event horizon on scroll
       infallThreshold: rng() * 0.14, // slightly staggered scroll response so they don't fall in sync
     });
   });
@@ -1633,16 +1637,34 @@ export function buildIrisChamber(
   reactorGroup.updateMatrixWorld(true);
   coreGroup.getWorldPosition(coreWorldPos);
 
+  const _nodeWorld = new THREE.Vector3();
+  const _toCam = new THREE.Vector3();
+  const _toNode = new THREE.Vector3();
+
   return {
     root,
+    getPickTargets: () => skillPickTargets,
     getCoreWorldPosition: (out: THREE.Vector3) => out.copy(coreWorldPos),
-    update: (elapsed: number, pointerX: number, pointerY: number, flyProgress: number) => {
+    update: (
+      elapsed: number,
+      pointerX: number,
+      pointerY: number,
+      flyProgress: number,
+      drawerOpenFactor = 0,
+      hoveredSkillIdx: number | null = null,
+      cameraWorldPos?: THREE.Vector3
+    ) => {
       const tiltDamp = 1 - THREE.MathUtils.smoothstep(flyProgress, 0.18, 0.78);
       reactorGroup.rotation.x = 0.18 * tiltDamp + pointerY * 0.09 * tiltDamp;
       reactorGroup.rotation.y = -0.14 * tiltDamp + pointerX * 0.12 * tiltDamp;
       reactorGroup.rotation.z = 0.15 * tiltDamp;
       reactorGroup.updateMatrixWorld(true);
       coreGroup.getWorldPosition(coreWorldPos);
+      if (cameraWorldPos) {
+        _toCam.subVectors(cameraWorldPos, coreWorldPos).normalize();
+      } else {
+        _toCam.set(0, 0, 1);
+      }
 
       haloMat.uniforms.uTime.value = elapsed;
       haloMat.uniforms.uFly.value = flyProgress;
@@ -1653,8 +1675,11 @@ export function buildIrisChamber(
       coronaMat.uniforms.uTime.value = elapsed;
       coronaMat.uniforms.uFly.value = flyProgress;
 
+      const drawerDim = THREE.MathUtils.clamp(drawerOpenFactor, 0, 1);
+
       for (let i = 0; i < skillNodes.length; i++) {
         const sn = skillNodes[i];
+        const isHovered = hoveredSkillIdx === i;
 
         // Scroll-driven gravitational infall: skills break orbit & spiral into the Event Horizon
         const localInfall = THREE.MathUtils.smoothstep(
@@ -1684,14 +1709,27 @@ export function buildIrisChamber(
 
         // Shrink cleanly right as the skill crosses into the Event Horizon shadow
         const swallowScale = 1.0 - THREE.MathUtils.smoothstep(pull, 0.72, 0.98);
-        sn.nodePivot.scale.setScalar(Math.max(0.001, swallowScale));
+        const hoverScale = isHovered ? 1.18 : 1.0;
+        sn.nodePivot.scale.setScalar(Math.max(0.001, swallowScale * hoverScale));
 
         sn.nodeMesh.rotation.y = elapsed * sn.spinY + sn.phase;
         sn.nodeMesh.rotation.x = elapsed * sn.spinX;
 
-        const labelFade = 1.0 - THREE.MathUtils.smoothstep(pull, 0.45, 0.85);
-        sn.labelMat.opacity = 0.98 * labelFade;
-        sn.haloSprite.material.opacity = 0.48 * swallowScale;
+        // Fade label cleanly when orbiting behind the black hole silhouette relative to the camera
+        sn.nodePivot.getWorldPosition(_nodeWorld);
+        _toNode.subVectors(_nodeWorld, coreWorldPos);
+        const depthAlongCam = _toNode.dot(_toCam);
+        const perpDistSq = Math.max(0, _toNode.lengthSq() - depthAlongCam * depthAlongCam);
+        const behindFade =
+          depthAlongCam < 0
+            ? THREE.MathUtils.smoothstep(Math.sqrt(perpDistSq), horizonRadius * 0.85, horizonRadius * 1.65)
+            : 1.0;
+
+        const labelFade = (1.0 - THREE.MathUtils.smoothstep(pull, 0.45, 0.85)) * behindFade;
+        // Only reveal floating pill labels on hover/focus, or subtly when the drawer is closed
+        const baseLabelOpacity = isHovered ? 1.0 : THREE.MathUtils.lerp(0.62, 0.0, drawerDim);
+        sn.labelMat.opacity = THREE.MathUtils.lerp(sn.labelMat.opacity, baseLabelOpacity * labelFade, 0.18);
+        sn.haloSprite.material.opacity = (isHovered ? 0.85 : THREE.MathUtils.lerp(0.48, 0.24, drawerDim)) * swallowScale * (0.3 + 0.7 * behindFade);
       }
     },
     dispose: () => {
@@ -1849,8 +1887,8 @@ export function buildResearchChamber(
 
         pos.y = waveHeight;
         vCrest = clamp((standing + 0.28) * 0.95 + horizonBend * 0.28, 0.08, 1.0);
-        // Seamless radial fade inside the circle so no outer boundary is ever visible
-        vFade = (1.0 - smoothstep(7.2, 19.0, r)) * smoothstep(1.25, 2.35, r);
+        // Seamless radial fade outside the glowing emitter rings (quantumDisc radius = 3.6m) so wireframe never clips through
+        vFade = (1.0 - smoothstep(7.2, 19.0, r)) * smoothstep(3.25, 4.45, r);
 
         gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
       }
@@ -2723,7 +2761,9 @@ export function buildResearchChamber(
         parallaxX: number,
         parallaxY: number,
         diveExpand: number,
-        reducedMotion: boolean
+        reducedMotion: boolean,
+        isMobileLayout = false,
+        atomEnterProgress = 1
       ) => {
         const collapse = THREE.MathUtils.smoothstep(focusMix, 0.08, 0.96);
         const chaosMix = 1.0 - collapse;
@@ -2734,10 +2774,18 @@ export function buildResearchChamber(
           : Math.sin(animTime * (0.9 + variant * 0.15) + variant * 1.7) * 0.055;
 
         // Clean directional carousel translation:
-        // Entity 0: LEFT_POS (focus=0) <-> PRIMARY_POS (focus=1)
-        // Entity 1: RIGHT_POS (focus=0) <-> PRIMARY_POS (focus=1)
+        // On mobile portrait, keep BOTH atoms centered inside the upper viewport clear of text & scrubber rail.
         const depthArc = Math.sin(focusMix * Math.PI);
-        entityGroup.position.lerpVectors(unfocusedPos, PRIMARY_POS, focusMix);
+        if (isMobileLayout) {
+          const mUnfocusedX = variant === 0 ? -1.45 : 1.45;
+          entityGroup.position.set(
+            THREE.MathUtils.lerp(mUnfocusedX, 0.0, focusMix),
+            THREE.MathUtils.lerp(1.58, 0.72, focusMix),
+            THREE.MathUtils.lerp(-1.95, 0.95, focusMix)
+          );
+        } else {
+          entityGroup.position.lerpVectors(unfocusedPos, PRIMARY_POS, focusMix);
+        }
         entityGroup.position.z += depthArc * 0.45;
         entityGroup.position.y += floatY + depthArc * 0.12 + parallaxY * 0.45;
         entityGroup.position.x += parallaxX * (0.35 + 0.65 * focusMix);
@@ -2746,13 +2794,21 @@ export function buildResearchChamber(
           entityGroup.position.x *= diveExpand;
         }
 
+        const enterEase = THREE.MathUtils.clamp(atomEnterProgress, 0, 1);
+        const enterScale = 0.16 + 0.84 * (1 - Math.pow(1 - enterEase, 2.6));
+        const baseScale = isMobileLayout
+          ? THREE.MathUtils.lerp(0.56, 0.88, focusMix)
+          : THREE.MathUtils.lerp(0.72, 1.06, focusMix);
         const scale =
-          THREE.MathUtils.lerp(0.72, 1.06, focusMix) *
+          baseScale *
+          enterScale *
           (1 + hoverMix * 0.14) *
           (1 + diveProgress * 0.42);
         entityGroup.scale.setScalar(scale);
 
-        const alpha = THREE.MathUtils.lerp(0.56 + hoverMix * 0.28, 1.0, focusMix);
+        const alpha =
+          THREE.MathUtils.lerp(0.56 + hoverMix * 0.28, 1.0, focusMix) *
+          THREE.MathUtils.smoothstep(enterEase, 0.0, 0.35);
 
         // 1) Update Morphing Particle Cloud (Misty Uncertainty <-> Sharp Orbit Crystal)
         morphMat.uniforms.uTime.value = animTime;
@@ -2956,7 +3012,9 @@ export function buildResearchChamber(
       diveProgress: number,
       activeState: number = 0,
       hoveredState: number | null = null,
-      reducedMotion = false
+      reducedMotion = false,
+      isMobileLayout = false,
+      atomEnterProgress = 1
     ) => {
       const dt = Math.min(0.08, Math.max(0.001, elapsed - prevElapsed));
       prevElapsed = elapsed;
@@ -2990,11 +3048,18 @@ export function buildResearchChamber(
         m.opacity = 0.055 + Math.sin(animTime * 0.4 + idx) * 0.015;
       });
 
+      const enterEase = THREE.MathUtils.clamp(atomEnterProgress, 0, 1);
+      const enterVis = THREE.MathUtils.smoothstep(enterEase, 0.02, 0.55);
       waveShaderMat.uniforms.uTime.value = animTime;
-      waveShaderMat.uniforms.uOpacity.value = 0.54 * (1 - diveProgress * 0.55);
+      waveShaderMat.uniforms.uOpacity.value = 0.54 * (1 - diveProgress * 0.55) * enterVis;
 
-      platformGroup.scale.setScalar(1 + diveProgress * 0.78);
-      const platformVis = 1 - diveProgress * 0.55;
+      const stageX = isMobileLayout ? 0.0 : PRIMARY_POS.x;
+      platformGroup.position.x = stageX;
+      waveMesh.position.x = stageX;
+      platformGroup.scale.setScalar(
+        (0.32 + 0.68 * (1 - Math.pow(1 - enterEase, 2.4))) * (1 + diveProgress * 0.78)
+      );
+      const platformVis = (1 - diveProgress * 0.55) * enterVis;
       quantumDiscMat.uniforms.uTime.value = animTime;
       quantumDiscMat.uniforms.uOpacity.value = platformVis;
       fluxMat.uniforms.uTime.value = animTime;
@@ -3048,7 +3113,9 @@ export function buildResearchChamber(
         parallaxX,
         parallaxY,
         diveExpand,
-        reducedMotion
+        reducedMotion,
+        isMobileLayout,
+        atomEnterProgress
       );
       quantumEntities[1].updateEntity(
         animTime,
@@ -3058,7 +3125,9 @@ export function buildResearchChamber(
         parallaxX,
         parallaxY,
         diveExpand,
-        reducedMotion
+        reducedMotion,
+        isMobileLayout,
+        atomEnterProgress
       );
     },
     dispose: () => {
@@ -3104,6 +3173,7 @@ export function buildPedestalChamber(
   });
   const baseMesh = new THREE.Mesh(baseGeo, baseMat);
   baseMesh.position.y = -0.24;
+  baseMesh.renderOrder = 0;
   platformGroup.add(baseMesh);
   disposables.push(baseGeo, baseMat);
 
@@ -3144,25 +3214,29 @@ export function buildPedestalChamber(
     disposables.push(rg);
     const rm = new THREE.Mesh(rg, cyanRingMat);
     rm.position.y = 0.08;
+    rm.renderOrder = 1;
     platformGroup.add(rm);
   });
 
   const arcGroup = new THREE.Group();
-  arcGroup.position.set(0, 0.45, 0);
+  arcGroup.position.set(0, 0.62, 0);
+  arcGroup.renderOrder = 2;
   root.add(arcGroup);
 
-  const arcGeo = new THREE.TorusGeometry(2.65, 0.024, 14, 64, Math.PI * 0.55);
+  const arcGeo = new THREE.TorusGeometry(2.65, 0.024, 14, 72, Math.PI * 0.64);
   const arcMat = new THREE.MeshBasicMaterial({
     color: 0x00ffff,
     transparent: true,
     opacity: 0.72,
+    side: THREE.DoubleSide,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
   });
   for (let i = 0; i < 3; i++) {
     const arc = new THREE.Mesh(arcGeo, arcMat);
-    arc.rotation.x = Math.PI * 0.42;
+    arc.rotation.x = Math.PI * 0.44;
     arc.rotation.z = (i * Math.PI * 2) / 3;
+    arc.renderOrder = 2;
     arcGroup.add(arc);
   }
   disposables.push(arcGeo, arcMat);
@@ -3172,6 +3246,7 @@ export function buildPedestalChamber(
   topHaloGeo.rotateX(Math.PI / 2);
   const topHalo = new THREE.Mesh(topHaloGeo, cyanRingMat);
   topHalo.position.set(0, 2.95, 0);
+  topHalo.renderOrder = 6;
   root.add(topHalo);
   disposables.push(topHaloGeo);
 
@@ -3187,12 +3262,14 @@ export function buildPedestalChamber(
   });
   const portalDisc = new THREE.Mesh(portalDiscGeo, portalDiscMat);
   portalDisc.position.set(0, 2.95, 0);
+  portalDisc.renderOrder = 5;
   root.add(portalDisc);
   disposables.push(portalDiscGeo, portalDiscMat);
 
   // Inner Wireframe Contact Emblems Group
   const graphGroup = new THREE.Group();
   graphGroup.position.set(0, 0.72, 0);
+  graphGroup.renderOrder = 3;
   root.add(graphGroup);
 
   const makeWireMat = (color: number, initialOpacity = 0) => {
@@ -3566,6 +3643,7 @@ export function buildPedestalChamber(
   });
   const particleCloud = new THREE.Points(particleGeo, particleMat);
   particleCloud.position.set(0, 0.72, 0);
+  particleCloud.renderOrder = 4;
   root.add(particleCloud);
   disposables.push(particleGeo, particleMat);
 
