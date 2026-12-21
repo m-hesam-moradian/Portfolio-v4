@@ -339,11 +339,9 @@ export function createBinaryBlockchainBlockTextures(
     return seed / 4294967296;
   };
 
-  // Matrix cell borders
-  mCtx.strokeStyle = 'rgba(0, 255, 255, 0.22)';
+  // Subtle dark graphite matrix cell borders (no bright cyan grid lines)
+  mCtx.strokeStyle = 'rgba(7, 10, 14, 0.72)';
   mCtx.lineWidth = 1.5;
-  eCtx.strokeStyle = 'rgba(0, 255, 255, 0.16)';
-  eCtx.lineWidth = 1.5;
 
   for (let i = 0; i <= cols; i++) {
     const x = i * cellW;
@@ -351,11 +349,6 @@ export function createBinaryBlockchainBlockTextures(
     mCtx.moveTo(x, 0);
     mCtx.lineTo(x, size);
     mCtx.stroke();
-
-    eCtx.beginPath();
-    eCtx.moveTo(x, 0);
-    eCtx.lineTo(x, size);
-    eCtx.stroke();
   }
   for (let j = 0; j <= rows; j++) {
     const y = j * cellH;
@@ -363,11 +356,6 @@ export function createBinaryBlockchainBlockTextures(
     mCtx.moveTo(0, y);
     mCtx.lineTo(size, y);
     mCtx.stroke();
-
-    eCtx.beginPath();
-    eCtx.moveTo(0, y);
-    eCtx.lineTo(size, y);
-    eCtx.stroke();
   }
 
   // Binary 0 & 1 glyphs with selective pure cyan / white hot bits
@@ -413,14 +401,10 @@ export function createBinaryBlockchainBlockTextures(
     }
   }
 
-  // Crisp outer perimeter circuit rim
-  mCtx.strokeStyle = 'rgba(0, 255, 255, 0.85)';
+  // Subtle dark graphite outer frame border (no glowing cyan edge outline)
+  mCtx.strokeStyle = 'rgba(12, 16, 22, 0.92)';
   mCtx.lineWidth = 6;
   mCtx.strokeRect(3, 3, size - 6, size - 6);
-
-  eCtx.strokeStyle = '#00FFFF';
-  eCtx.lineWidth = 4;
-  eCtx.strokeRect(3, 3, size - 6, size - 6);
 
   const map = new THREE.CanvasTexture(mapCanvas);
   map.colorSpace = THREE.SRGBColorSpace;

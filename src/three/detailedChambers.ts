@@ -159,10 +159,10 @@ export function buildSummitChamber(
   const wireBoxGeo = new THREE.BoxGeometry(0.94, 0.94, 0.94);
   const wireEdgeGeo = new THREE.EdgesGeometry(wireBoxGeo);
   const wireEdgeMat = new THREE.LineBasicMaterial({
-    color: 0x00ffff,
+    color: 0x0b0f14,
     transparent: true,
-    opacity: 0.36,
-    blending: THREE.AdditiveBlending,
+    opacity: 0.0,
+    blending: THREE.NormalBlending,
     depthWrite: false,
   });
 
@@ -284,19 +284,20 @@ export function buildSummitChamber(
   let frontDoorMesh: THREE.Mesh | null = null;
 
   const chosenWireMat = new THREE.LineBasicMaterial({
-    color: 0x00ffff,
+    color: 0x0b0f14,
     transparent: true,
-    opacity: 0.4,
-    blending: THREE.AdditiveBlending,
+    opacity: 0.0,
+    blending: THREE.NormalBlending,
     depthWrite: false,
   });
 
   const heroFrameGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(1.06, 1.06, 1.06));
   const heroFrameMat = new THREE.LineBasicMaterial({
-    color: 0x9ef8ff,
+    color: 0x0b0f14,
     transparent: true,
-    opacity: 0.62,
-    blending: THREE.AdditiveBlending,
+    opacity: 0.0,
+    blending: THREE.NormalBlending,
+    depthWrite: false,
   });
 
   disposables.push(
@@ -357,9 +358,6 @@ export function buildSummitChamber(
 
     let cellWireMat: THREE.LineBasicMaterial | undefined;
     if (isChosen) {
-      cellGroup.add(new THREE.LineSegments(wireEdgeGeo, chosenWireMat));
-      cellGroup.add(new THREE.LineSegments(heroFrameGeo, heroFrameMat));
-
       const half = 0.41;
       const inHalf = 0.406;
       const faceTransforms: [number, number, number, number, number, number][] = [
@@ -397,17 +395,7 @@ export function buildSummitChamber(
 
       cellGroup.add(chosenAnchor);
     } else {
-      cellWireMat = new THREE.LineBasicMaterial({
-        color: 0x00ffff,
-        transparent: true,
-        opacity: 0.36,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      });
-      disposables.push(cellWireMat);
-      cellGroup.add(new THREE.LineSegments(wireEdgeGeo, cellWireMat));
-
-      // Classic glowing cyan 0/1 binary blockchain material varied subtly per cube
+      // Classic glowing cyan 0/1 binary blockchain material varied subtly per cube (clean dark edges, no floating cyan wireframe box)
       const chosenBinaryMat = binaryFaceMats[(idx * 5 + (ix + 2) * 3 + (iy + 2) + (iz + 2) * 2) % binaryFaceMats.length];
       const blockMesh = new THREE.Mesh(blockGeo, chosenBinaryMat);
       cellGroup.add(blockMesh);
@@ -461,18 +449,18 @@ export function buildSummitChamber(
   const chainLinkGeo = new THREE.TubeGeometry(linkCurve, lowDetail ? 16 : 28, 0.02, lowDetail ? 5 : 8, true);
 
   const chainCoreMat = new THREE.MeshStandardMaterial({
-    color: 0x7c98a8,
-    roughness: 0.78,
-    metalness: 0.16,
-    envMapIntensity: 0.2,
+    color: 0x3b4854,
+    roughness: 0.72,
+    metalness: 0.28,
+    envMapIntensity: 0.22,
     transparent: true,
     opacity: 0.96,
   });
   const chainWireMat = new THREE.MeshBasicMaterial({
-    color: 0x9cecf4,
+    color: 0x10151b,
     wireframe: true,
     transparent: true,
-    opacity: 0.22,
+    opacity: 0.0,
     blending: THREE.NormalBlending,
     depthWrite: false,
   });
@@ -483,16 +471,15 @@ export function buildSummitChamber(
   const chainWireInstanced = new THREE.InstancedMesh(chainLinkGeo, chainWireMat, totalChainLinks);
   chainCoreInstanced.frustumCulled = false;
   chainWireInstanced.frustumCulled = false;
-  monumentGroup.add(chainCoreInstanced, chainWireInstanced);
+  chainWireInstanced.visible = false;
+  monumentGroup.add(chainCoreInstanced);
   disposables.push(chainLinkGeo, chainCoreMat, chainWireMat);
 
-  // Orbiting satellite binary block on upper-left (gentle slow rotation)
+  // Orbiting satellite binary block on upper-left (clean block, no cyan wireframe box)
   const satBlockGroup = new THREE.Group();
   const satMesh = new THREE.Mesh(blockGeo, blockMatA);
   satMesh.scale.setScalar(0.54);
-  const satWire = new THREE.LineSegments(wireEdgeGeo, wireEdgeMat);
-  satWire.scale.setScalar(0.54);
-  satBlockGroup.add(satMesh, satWire);
+  satBlockGroup.add(satMesh);
   monumentGroup.add(satBlockGroup);
 
   const _vTarget = new THREE.Vector3();
@@ -569,21 +556,18 @@ export function buildSummitChamber(
           _vTarget.y += Math.sin(driftTime * 0.7 + i * 0.35) * 0.025;
           c.livePos.copy(_vTarget);
           c.group.position.copy(_vTarget);
-          c.group.scale.setScalar(1.0);
+          const waveScale = waveActive
+            ? 1.0 +
+              Math.exp(-Math.pow((c.basePos.distanceTo(snapPoint) - waveR) / 0.72, 2)) *
+                (1 - pulseAge / 2.2) *
+                0.055
+            : 1.0;
+          c.group.scale.setScalar(waveScale);
           c.group.rotation.set(
             c.rotSeed.x * slowExplode * 0.14,
             c.rotSeed.y * slowExplode * 0.14,
             c.rotSeed.z * slowExplode * 0.12
           );
-          if (c.pulseWireMat) {
-            if (waveActive) {
-              const d = c.basePos.distanceTo(snapPoint);
-              const pulse = Math.exp(-Math.pow((d - waveR) / 0.72, 2)) * (1 - pulseAge / 2.2);
-              c.pulseWireMat.opacity = 0.36 + pulse * 0.62;
-            } else {
-              c.pulseWireMat.opacity = 0.36 * (1 - exp * 0.35);
-            }
-          }
         }
       }
 
@@ -595,15 +579,15 @@ export function buildSummitChamber(
         frontDoorMat.emissiveIntensity = 0.27 * (1 - doorFade * 0.65);
         frontDoorMesh.visible = op > 0.01;
       }
-      chosenWireMat.opacity = 0.36 * (1 - doorFade * 0.75);
-      heroFrameMat.opacity = 0.55 * (1 - doorFade * 0.78);
+      chosenWireMat.opacity = 0;
+      heroFrameMat.opacity = 0;
 
       // Update interlocking 3D chains between adjacent blocks, fading gracefully during block explosion
       const chainFade = Math.max(0, 1 - exp * 1.45);
-      chainWireMat.opacity = 0.22 * chainFade;
+      chainWireMat.opacity = 0;
       chainCoreMat.opacity = 0.96 * chainFade;
       chainCoreInstanced.visible = chainFade > 0.02;
-      chainWireInstanced.visible = chainFade > 0.02;
+      chainWireInstanced.visible = false;
 
       if (chainFade > 0.02) {
         let linkIdx = 0;
@@ -3346,14 +3330,14 @@ export function buildResearchChamber(
       platformGroup.position.x = stageX;
       waveMesh.position.x = stageX;
       platformGroup.scale.setScalar(
-        (0.32 + 0.68 * (1 - Math.pow(1 - enterEase, 2.4))) * (1 + diveProgress * 0.78)
+        (0.32 + 0.68 * (1 - Math.pow(1 - enterEase, 2.4))) * (1 + diveProgress * 0.22)
       );
-      const platformVis = (1 - diveProgress * 0.55) * enterVis;
+      const platformVis = (1 - diveProgress * 0.14) * enterVis;
       quantumDiscMat.uniforms.uTime.value = animTime;
-      quantumDiscMat.uniforms.uOpacity.value = platformVis;
+      quantumDiscMat.uniforms.uOpacity.value = Math.min(1, platformVis * (1 + diveProgress * 0.25));
       fluxMat.uniforms.uTime.value = animTime;
-      fluxMat.uniforms.uOpacity.value = platformVis;
-      beamMat.opacity = 0.15 * platformVis;
+      fluxMat.uniforms.uOpacity.value = (1 - diveProgress * 0.45) * enterVis;
+      beamMat.opacity = 0.15 * (1 - diveProgress * 0.5) * enterVis;
 
       platformRings.forEach((ring, idx) => {
         ring.rotation.y = animTime * (0.08 + idx * 0.03) * (idx % 2 === 0 ? 1 : -1);

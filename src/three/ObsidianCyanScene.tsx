@@ -178,13 +178,13 @@ function sampleDetailedFlight(
         : (1 - THREE.MathUtils.smoothstep(p, 0.675, 0.698)) * 0.54;
   }
 
-  // T5->T6: Soft overlapping dissolve as CH.05 rings flatten downward into CH.06 uplink disk (center 0.845)
+  // T5->T6: Smooth glowing floor-portal crossfade linking CH.05 center floor -> CH.06 center floor (center 0.845)
   let researchTeleportFlash = 0;
-  if (p >= 0.822 && p <= 0.868) {
+  if (p >= 0.82 && p <= 0.876) {
     researchTeleportFlash =
       p < 0.845
-        ? THREE.MathUtils.smoothstep(p, 0.822, 0.845) * 0.34
-        : (1 - THREE.MathUtils.smoothstep(p, 0.845, 0.868)) * 0.34;
+        ? THREE.MathUtils.smoothstep(p, 0.82, 0.845) * 0.78
+        : (1 - THREE.MathUtils.smoothstep(p, 0.845, 0.876)) * 0.78;
   }
 
   // Soft eclipse crossfade 4: CH.06 Overhead Halo -> Stage 1 Sky Return (center 0.970)
@@ -689,36 +689,41 @@ function sampleDetailedFlight(
     };
   }
 
-  // Segment 5C: Smooth plunge through Quantum Knowledge emitter portal into CH.06 Pedestal (0.790 -> 0.845)
+  // Segment 5C: Smooth plunge straight down into CH.05 center glowing floor portal (0.790 -> 0.845)
   if (p < 0.845) {
     const t = (p - 0.79) / (0.845 - 0.79);
     const eased = t * t * (3 - 2 * t);
     const inv = 1 - eased;
     researchDiveProgress = 0.08 + eased * 0.92;
 
+    const portalX = isMobileLayout ? 0.0 : -0.35;
+    const portalY = -88.21;
+    const portalZ = -10.95;
+
     if (isMobileLayout) {
       _vA.set(0.0, -83.4, 5.85);
-      _vMid.set(0.0, -84.8, -4.6);
+      _vMid.set(0.0, -84.1, -9.8);
       _vC.set(0.0, -88.75, -12.0);
     } else {
       _vA.set(0.0, -85.25, -3.4);
-      _vMid.set(0.0, -85.6, -8.4);
+      _vMid.set(portalX, -85.3, -10.2);
       _vC.set(0.0, -86.0, -12.0);
     }
-    _vB.set(0.0, -85.85, -12.0);
+    _vB.set(portalX, portalY - 0.38, portalZ);
     outPos
       .set(0, 0, 0)
       .addScaledVector(_vA, inv * inv)
       .addScaledVector(_vMid, 2 * inv * eased)
       .addScaledVector(_vB, eased * eased);
 
-    _vD.set(0.0, -87.2, -12.0);
-    outTarget.lerpVectors(_vC, _vD, THREE.MathUtils.smoothstep(t, 0.0, 0.58));
+    // Tilt smoothly down to look directly through the exact center of CH.05's concentric floor rings
+    _vD.set(portalX, portalY - 3.6, portalZ - 0.02);
+    outTarget.lerpVectors(_vC, _vD, THREE.MathUtils.smoothstep(t, 0.08, 0.88));
 
     return {
       chamberIdx: 4,
       chamberStage: 'research',
-      warpIntensity: Math.sin(t * Math.PI) * 0.28,
+      warpIntensity: Math.sin(t * Math.PI) * 0.36,
       teleportFlash: researchTeleportFlash,
       blackoutFlash: 0,
       portalFlyProgress: 1,
@@ -735,29 +740,40 @@ function sampleDetailedFlight(
     };
   }
 
-  // Segment 6A: Emerge smoothly onto & dwell at CH.06 Contact Pedestal (y=-114, z=-12) (0.845 -> 0.945)
+  // Segment 6A: Rise smoothly UP OUT OF CH.06 center floor portal & arc into Contact hero view (0.845 -> 0.945)
   if (p <= 0.945) {
-    const enterT = THREE.MathUtils.clamp((p - 0.845) / (0.9 - 0.845), 0, 1);
-    const eased = 1 - Math.pow(1 - enterT, 2.8);
+    const enterT = THREE.MathUtils.clamp((p - 0.845) / (0.902 - 0.845), 0, 1);
+    const eased = enterT < 0.5 ? 4 * enterT * enterT * enterT : 1 - Math.pow(-2 * enterT + 2, 3) / 2;
+    const inv = 1 - eased;
 
+    const floorCenterX = 0.0;
+    const floorCenterY = -115.67;
+    const floorCenterZ = -12.0;
+
+    _vA.set(floorCenterX, floorCenterY - 0.08, floorCenterZ);
     if (isMobileLayout) {
-      _vA.set(0.0, -108.2, 2.2);
+      _vMid.set(0.0, -110.2, -9.0);
       _vB.set(0.0, -108.6, 6.4);
-      _vC.set(0.0, -116.2, -12.0);
+      _vC.set(floorCenterX, floorCenterY + 3.4, floorCenterZ - 0.04);
       _vD.set(0.0, -117.6, -12.0);
     } else {
-      _vA.set(1.3, -110.9, -5.6);
-      _vB.set(...DETAILED_CHAMBERS[5].camPos); // [2.75, -111.95, -3.5]
-      _vC.set(1.2, -113.3, -12.0);
-      _vD.set(...DETAILED_CHAMBERS[5].camTarget); // [2.6, -113.35, -12.0]
+      _vMid.set(0.65, -110.8, -8.2);
+      _vB.set(...DETAILED_CHAMBERS[5].camPos); // [3.05, -110.95, 0.65]
+      _vC.set(floorCenterX, floorCenterY + 3.4, floorCenterZ - 0.04);
+      _vD.set(...DETAILED_CHAMBERS[5].camTarget); // [2.35, -112.95, -12.0]
     }
-    outPos.lerpVectors(_vA, _vB, eased);
-    outTarget.lerpVectors(_vC, _vD, eased);
+    outPos
+      .set(0, 0, 0)
+      .addScaledVector(_vA, inv * inv)
+      .addScaledVector(_vMid, 2 * inv * eased)
+      .addScaledVector(_vB, eased * eased);
+
+    outTarget.lerpVectors(_vC, _vD, THREE.MathUtils.smoothstep(enterT, 0.06, 0.92));
 
     return {
       chamberIdx: 5,
       chamberStage: 'pedestal',
-      warpIntensity: 0,
+      warpIntensity: Math.sin((1 - enterT) * Math.PI * 0.5) * 0.24,
       teleportFlash: researchTeleportFlash,
       blackoutFlash: 0,
       portalFlyProgress: 1,
@@ -768,7 +784,7 @@ function sampleDetailedFlight(
       neuralPauseFactor: 0,
       enterNeuronProgress: 1,
       horizontalWarp: false,
-      nearPlane: 0.1,
+      nearPlane: 0.06 + 0.04 * eased,
       farPlane: 180,
       frontWallFade: 1,
     };
