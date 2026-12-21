@@ -314,7 +314,9 @@ export default function App() {
       const target = e.target as HTMLElement | null;
       if (
         target &&
-        target.closest('button, a, input, textarea, [role="slider"], [data-project-carousel="true"]')
+        target.closest(
+          'button, a, input, textarea, select, [role="slider"], [role="dialog"], [data-project-carousel="true"], [data-quantum-hud="true"], [data-scroll-card="true"]'
+        )
       ) {
         tracking = false;
         return;
@@ -503,20 +505,20 @@ export default function App() {
 
       {/* Minimal Edge HUD Overlay */}
       {!hudHidden && (
-        <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between p-3.5 sm:p-5 md:p-7">
+        <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between px-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-5 md:p-7">
           {/* Top Row: Clean Chapter Stamp Left, Crisp Identity & Flag Language Toggle Right */}
-          <div className="flex items-start justify-between gap-3 sm:gap-6 pr-6 sm:pr-10 md:pr-12">
-            <div className="space-y-0.5 min-w-0">
-              <p className="font-mono-hud text-xs font-medium tracking-widest text-[#FFFFFF]">
+          <div className="flex items-start justify-between gap-2 sm:gap-6 pr-2 sm:pr-10 md:pr-12">
+            <div className="space-y-0.5 min-w-0 flex-1">
+              <p className="font-mono-hud text-[11px] sm:text-xs font-medium tracking-wider sm:tracking-widest text-[#FFFFFF] truncate">
                 <ScrambleText text={activeChamber.hudTitle} />
               </p>
-              <p className="font-mono-hud text-[10px] tracking-wider text-[#00FFFF]">
+              <p className="font-mono-hud text-[9.5px] sm:text-[10px] tracking-wider text-[#00FFFF] truncate">
                 <ScrambleText text={activeChamber.sectionTag} durationMs={320} />
               </p>
             </div>
 
-            <div className="flex flex-col items-end gap-2 shrink-0">
-              <div className="flex items-center gap-2.5 sm:gap-4 text-right">
+            <div className="flex flex-col items-end gap-1.5 sm:gap-2 shrink-0">
+              <div className="flex items-center gap-2 sm:gap-4 text-right">
                 <div className="hidden sm:block space-y-0.5">
                   <p className="font-mono-hud text-[11px] tracking-widest text-[#00FFFF]">
                     {resume.identity.name.toUpperCase()}
@@ -529,7 +531,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={() => setCameraResetNonce((n) => n + 1)}
-                    className="pointer-events-auto font-mono-hud text-[10px] tracking-wider border border-[#8A929A]/50 bg-[#121417]/80 px-2 sm:px-2.5 py-1 text-[#FFFFFF] hover:border-[#00FFFF] hover:text-[#00FFFF] transition-colors cursor-pointer"
+                    className="pointer-events-auto font-mono-hud text-[9.5px] sm:text-[10px] tracking-wider border border-[#8A929A]/50 bg-[#121417]/80 px-2 sm:px-2.5 py-1 text-[#FFFFFF] hover:border-[#00FFFF] hover:text-[#00FFFF] transition-colors cursor-pointer whitespace-nowrap"
                   >
                     {resume.ui.resetView}
                   </button>
@@ -609,18 +611,18 @@ export default function App() {
           </div>
 
           {/* Elegant Cosmic Horizon Scroll Prompt at Top-Center Sky */}
-          {scrollProgress < 0.032 && (
+          {scrollProgress < 0.032 && !mobileLookMode && (
             <div
               aria-hidden="true"
               style={{ opacity: genesisCvOpacity }}
-              className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-[96px] sm:top-7 flex items-center gap-2.5 sm:gap-3"
+              className="pointer-events-none absolute left-1/2 -translate-x-1/2 top-[max(106px,calc(env(safe-area-inset-top)+98px))] sm:top-7 flex items-center gap-2.5 sm:gap-3"
             >
               <span className="hidden sm:block h-[1px] w-10 bg-gradient-to-r from-transparent to-[#00FFFF]/55" />
               <div className="inline-flex items-center gap-2.5 rounded-full border border-[#00FFFF]/25 bg-[#070D14]/88 px-3.5 py-1.5 shadow-[0_6px_24px_rgba(0,0,0,0.55),0_0_20px_rgba(0,255,255,0.12)]">
                 <span className="relative flex h-4 w-2.5 items-center justify-center rounded-full border border-[#00FFFF]/75">
                   <span className="scroll-bead-drop h-1.5 w-[2px] rounded-full bg-[#00FFFF] shadow-[0_0_6px_#00FFFF]" />
                 </span>
-                <span className="font-mono-hud text-[9px] sm:text-[10px] font-medium tracking-[0.26em] text-[#E6FFFF] whitespace-nowrap drop-shadow-[0_0_10px_rgba(0,255,255,0.4)]">
+                <span className="font-mono-hud text-[9px] sm:text-[10px] font-medium tracking-[0.22em] sm:tracking-[0.26em] text-[#E6FFFF] whitespace-nowrap drop-shadow-[0_0_10px_rgba(0,255,255,0.4)]">
                   {resume.ui.scrollToExplore}
                 </span>
               </div>
@@ -628,11 +630,29 @@ export default function App() {
             </div>
           )}
 
+          {/* Mobile Active 3D Look Mode Banner (one-tap return to scroll mode) */}
+          {mobileLookMode && (
+            <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-[max(74px,calc(env(safe-area-inset-bottom)+66px))] md:hidden">
+              <button
+                type="button"
+                onClick={handleToggleMobileLook}
+                className="pointer-events-auto inline-flex min-h-[38px] items-center gap-2 rounded-full border border-[#00FFFF]/80 bg-[#051822]/92 px-4 py-1.5 font-mono-hud text-[10px] font-medium tracking-[0.16em] text-[#D8FFFF] shadow-[0_10px_28px_rgba(0,0,0,0.8),0_0_18px_rgba(0,255,255,0.3)] cursor-pointer whitespace-nowrap"
+              >
+                <Compass className="h-3.5 w-3.5 text-[#00FFFF]" strokeWidth={2.2} />
+                <span>
+                  {locale === 'de'
+                    ? '3D-ANSICHT · TIPPEN ZUM SCROLLEN'
+                    : 'DRAG TO LOOK · TAP TO SCROLL'}
+                </span>
+              </button>
+            </div>
+          )}
+
           {/* Compact Rounded Download CV Pill with Animated Laser Border */}
-          {genesisCvOpacity > 0.02 && (
+          {genesisCvOpacity > 0.02 && !mobileLookMode && (
             <div
               style={{ opacity: genesisCvOpacity }}
-              className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-[76px] sm:bottom-[86px] flex items-center justify-center px-3"
+              className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-[max(78px,calc(env(safe-area-inset-bottom)+70px))] sm:bottom-[86px] flex items-center justify-center px-3"
             >
               <button
                 type="button"
@@ -677,11 +697,11 @@ export default function App() {
           )}
 
           {/* Bottom Row: Quiet Sound Toggle Left + Cohesive Obsidian-Cyan Pill Dock Center + Progress Readout Right */}
-          <div className="relative flex items-center justify-between gap-3">
+          <div className="relative flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={handleToggleSound}
-              className="pointer-events-auto inline-flex min-h-[36px] items-center gap-1.5 font-mono-hud text-[10px] tracking-wider text-[#8A929A] hover:text-[#00FFFF] transition-colors cursor-pointer"
+              className="pointer-events-auto inline-flex min-h-[38px] min-w-[34px] items-center justify-center sm:justify-start gap-1.5 font-mono-hud text-[10px] tracking-wider text-[#8A929A] hover:text-[#00FFFF] transition-colors cursor-pointer shrink-0"
               aria-label="Toggle ambient sound"
             >
               {soundEnabled ? (
@@ -694,10 +714,10 @@ export default function App() {
               </span>
             </button>
 
-            {/* Centered Minimal Dark Neumorphic Pill Dock (01..05 Icon Switcher) */}
+            {/* Centered Minimal Dark Neumorphic Pill Dock (01..06 Icon Switcher) */}
             <nav
               aria-label="Chapter Navigation"
-              className="pointer-events-auto absolute left-1/2 -translate-x-1/2 bottom-0 inline-flex items-center gap-1.5 sm:gap-2 rounded-full border border-white/[0.07] bg-[#0D1218]/95 px-2 py-1.5 shadow-[8px_10px_22px_rgba(0,0,0,0.84),-3px_-3px_10px_rgba(255,255,255,0.045),inset_0_1px_0_rgba(255,255,255,0.06)]"
+              className="pointer-events-auto absolute left-1/2 -translate-x-1/2 bottom-0 inline-flex items-center gap-1 min-[400px]:gap-1.5 sm:gap-2 rounded-full border border-white/[0.07] bg-[#0D1218]/95 px-1.5 min-[400px]:px-2 py-1 min-[400px]:py-1.5 shadow-[8px_10px_22px_rgba(0,0,0,0.84),-3px_-3px_10px_rgba(255,255,255,0.045),inset_0_1px_0_rgba(255,255,255,0.06)]"
             >
               {DETAILED_CHAMBERS.map((ch, idx) => {
                 const isActive = idx === activeChamberIdx;
@@ -710,14 +730,14 @@ export default function App() {
                     onClick={() => handleJumpChamber(idx)}
                     aria-label={`${localizedCh.hudTitle} (${localizedCh.sectionTag})`}
                     title={localizedCh.hudTitle}
-                    className={`relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00FFFF] ${
+                    className={`relative flex h-8 w-8 min-[400px]:h-9 min-[400px]:w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00FFFF] ${
                       isActive
                         ? 'bg-gradient-to-b from-[#3BFFFF] via-[#00E4F2] to-[#00A8BD] text-[#04131B] shadow-[0_2px_10px_rgba(0,255,255,0.38),inset_2px_2px_5px_rgba(0,48,60,0.38),inset_-2px_-2px_5px_rgba(255,255,255,0.55)]'
                         : 'text-[#7C8B99] hover:text-[#D8F8FF]'
                     }`}
                   >
                     <Icon
-                      className="w-4 h-4 sm:w-[17px] sm:h-[17px]"
+                      className="w-[15px] h-[15px] sm:w-[17px] sm:h-[17px]"
                       strokeWidth={isActive ? 2.25 : 1.75}
                     />
                   </button>
@@ -725,16 +745,16 @@ export default function App() {
               })}
             </nav>
 
-            <span className="font-mono-hud text-[10px] text-[#00FFFF] w-9 text-right">
+            <span className="font-mono-hud text-[9.5px] sm:text-[10px] text-[#00FFFF] w-8 sm:w-9 text-right shrink-0">
               {String(Math.round(scrollProgress * 100)).padStart(3, '0')}%
             </span>
           </div>
         </div>
       )}
 
-      {/* Full-Height Right-Edge Vertical Progress Scrubber (starts cleanly below Top HUD row) */}
+      {/* Full-Height Right-Edge Vertical Progress Scrubber (clears Top HUD & Bottom Dock + Safe Areas) */}
       {!hudHidden && (
-        <div className="fixed right-2 sm:right-4 top-[78px] sm:top-[88px] bottom-16 z-30 flex items-center select-none">
+        <div className="fixed right-1.5 sm:right-4 top-[max(92px,calc(env(safe-area-inset-top)+84px))] sm:top-[88px] bottom-[max(72px,calc(env(safe-area-inset-bottom)+64px))] sm:bottom-16 z-30 flex items-center select-none">
           <div
             ref={railRef}
             role="slider"
@@ -848,11 +868,11 @@ export default function App() {
           aria-modal="true"
           aria-labelledby="cv-modal-title"
           onClick={() => setCvModalOpen(false)}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/52 md:bg-black/28 md:backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] bg-black/52 md:bg-black/28 md:backdrop-blur-[2px]"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="cv-modal-pop relative w-full max-w-[490px] rounded-2xl border border-white/18 bg-[#0C1218]/94 md:bg-[#121417]/48 p-5 sm:p-6 md:backdrop-blur-[18px] shadow-[0_24px_64px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.12)]"
+            className="cv-modal-pop relative w-full max-w-[490px] max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain rounded-2xl border border-white/18 bg-[#0C1218]/94 md:bg-[#121417]/48 p-5 sm:p-6 md:backdrop-blur-[18px] shadow-[0_24px_64px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.12)]"
           >
             <div className="flex items-start justify-between gap-4 border-b border-white/12 pb-3.5">
               <div className="space-y-1">

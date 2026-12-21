@@ -102,7 +102,8 @@ export const ProjectShowcaseSlider: React.FC<ProjectShowcaseSliderProps> = ({
   const activeProject = projects[safeIdx];
   const ui = resume.ui;
 
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number; locked: 'x' | 'y' | null } | null>(null);
+  const [dragOffsetX, setDragOffsetX] = useState(0);
   const [tilt, setTilt] = useState<{
     rx: number;
     ry: number;
@@ -121,6 +122,7 @@ export const ProjectShowcaseSlider: React.FC<ProjectShowcaseSliderProps> = ({
   useEffect(() => {
     setSweepKey((k) => k + 1);
     setTilt({ rx: 0, ry: 0, px: 0, py: 0, active: false });
+    setDragOffsetX(0);
   }, [safeIdx]);
 
   const handlePrev = useCallback(() => {
@@ -189,13 +191,35 @@ export const ProjectShowcaseSlider: React.FC<ProjectShowcaseSliderProps> = ({
     touchStartRef.current = {
       x: e.touches[0].clientX,
       y: e.touches[0].clientY,
+      locked: null,
     };
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    const start = touchStartRef.current;
+    if (!start || e.touches.length !== 1) return;
+
+    const dx = e.touches[0].clientX - start.x;
+    const dy = e.touches[0].clientY - start.y;
+
+    if (start.locked === null) {
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+        start.locked = 'x';
+      } else if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx) * 1.15) {
+        start.locked = 'y';
+      }
+    }
+
+    if (start.locked === 'x') {
+      setDragOffsetX(Math.max(-96, Math.min(96, dx * 0.65)));
+    }
   };
 
   const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
     const start = touchStartRef.current;
     touchStartRef.current = null;
-    if (!start || e.changedTouches.length !== 1) return;
+    setDragOffsetX(0);
+    if (!start || e.changedTouches.length !== 1 || start.locked === 'y') return;
 
     const dx = e.changedTouches[0].clientX - start.x;
     const dy = e.changedTouches[0].clientY - start.y;
@@ -220,15 +244,20 @@ export const ProjectShowcaseSlider: React.FC<ProjectShowcaseSliderProps> = ({
       aria-roledescription="carousel"
       data-project-carousel="true"
       style={{ opacity: revealAmount }}
-      className="pointer-events-none fixed left-3 right-11 top-[72px] bottom-[82px] sm:left-5 sm:right-14 sm:top-[80px] sm:bottom-[90px] md:left-8 md:right-16 z-20 flex flex-col items-center justify-center"
+      className="pointer-events-none fixed left-3 right-11 top-[max(90px,calc(env(safe-area-inset-top)+82px))] bottom-[max(80px,calc(env(safe-area-inset-bottom)+72px))] sm:left-5 sm:right-14 sm:top-[80px] sm:bottom-[90px] md:left-8 md:right-16 z-20 flex flex-col items-center justify-center"
     >
-      <div className="mx-auto flex h-full w-full max-w-[1360px] flex-col items-center justify-center gap-3 sm:gap-3.5">
+      <div className="mx-auto flex h-full w-full max-w-[1360px] flex-col items-center justify-center gap-2.5 sm:gap-3.5">
         {/* ================================================================= */}
         {/* 1. UNCUT UNIFIED 3D CAROUSEL STAGE (Full side cards clickable!)   */}
         {/* ================================================================= */}
         <div
           onTouchStart={handleTouchStart}
+          onTouchMove={handleTouchMove}
           onTouchEnd={handleTouchEnd}
+          onTouchCancel={() => {
+            touchStartRef.current = null;
+            setDragOffsetX(0);
+          }}
           className="pointer-events-none relative flex flex-1 min-h-0 max-h-[500px] w-full items-center justify-center overflow-visible"
         >
           <div className="pointer-events-none relative flex h-full w-full items-center justify-center overflow-visible">
@@ -263,12 +292,15 @@ export const ProjectShowcaseSlider: React.FC<ProjectShowcaseSliderProps> = ({
                     >
                       <article
                         style={{
-                          transform: `perspective(1200px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${tilt.ry.toFixed(2)}deg) scale(${tilt.active ? 1.014 : 1})`,
-                          transition: tilt.active
-                            ? 'transform 110ms ease-out, box-shadow 220ms ease-out'
-                            : 'transform 420ms cubic-bezier(0.16,1,0.3,1), box-shadow 300ms ease-out',
+                          transform: `perspective(1200px) translate3d(${dragOffsetX.toFixed(1)}px, 0px, 0px) rotateX(${tilt.rx.toFixed(2)}deg) rotateY(${(tilt.ry + dragOffsetX * 0.08).toFixed(2)}deg) scale(${tilt.active ? 1.014 : 1})`,
+                          transition:
+                            dragOffsetX !== 0
+                              ? 'none'
+                              : tilt.active
+                                ? 'transform 110ms ease-out, box-shadow 220ms ease-out'
+                                : 'transform 420ms cubic-bezier(0.16,1,0.3,1), box-shadow 300ms ease-out',
                         }}
-                        className="relative flex h-full w-full flex-col overflow-hidden border border-[#00FFFF]/80 bg-[#050C14]/56 md:backdrop-blur-[12px] shadow-[0_26px_70px_rgba(0,0,0,0.82),0_0_36px_rgba(0,255,255,0.22),inset_0_1px_0_rgba(180,255,255,0.18)]"
+                        className="relative flex h-full w-full flex-col overflow-hidden border border-[#00FFFF]/80 bg-[#050C14]/68 backdrop-blur-[8px] md:bg-[#050C14]/56 md:backdrop-blur-[12px] shadow-[0_26px_70px_rgba(0,0,0,0.82),0_0_36px_rgba(0,255,255,0.22),inset_0_1px_0_rgba(180,255,255,0.18)]"
                       >
                         {/* Crisp Precision Cyan Corner Reticles */}
                         <span
@@ -289,7 +321,7 @@ export const ProjectShowcaseSlider: React.FC<ProjectShowcaseSliderProps> = ({
                         />
 
                         {/* TOP HALF: Live Project Screenshot or Translucent Holographic Schematic */}
-                        <div className="relative flex-1 min-h-[145px] w-full overflow-hidden">
+                        <div className="relative flex-1 min-h-[120px] sm:min-h-[145px] w-full overflow-hidden">
                           <ProjectPreviewMedia
                             project={project}
                             isActive
@@ -446,14 +478,14 @@ export const ProjectShowcaseSlider: React.FC<ProjectShowcaseSliderProps> = ({
             type="button"
             onClick={handlePrev}
             aria-label={ui.previousProjectLabel}
-            className="flex h-9 w-9 items-center justify-center border border-[#00FFFF]/32 bg-[#050C14]/68 md:backdrop-blur-[10px] text-[#D8EEF8] transition-colors duration-150 hover:border-[#00FFFF] hover:bg-[#0A2230]/85 hover:text-[#00FFFF] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00FFFF]"
+            className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center border border-[#00FFFF]/35 bg-[#050C14]/76 backdrop-blur-[8px] md:backdrop-blur-[10px] text-[#D8EEF8] transition-colors duration-150 hover:border-[#00FFFF] hover:bg-[#0A2230]/85 hover:text-[#00FFFF] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00FFFF]"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
 
           <nav
             aria-label="Project slide indicators"
-            className="relative grid grid-cols-5 items-center border border-[#00FFFF]/28 bg-[#050C14]/68 md:backdrop-blur-[10px] p-0.5 shadow-[0_10px_28px_rgba(0,0,0,0.65)]"
+            className="relative grid grid-cols-5 items-center border border-[#00FFFF]/28 bg-[#050C14]/76 backdrop-blur-[8px] md:backdrop-blur-[10px] p-0.5 shadow-[0_10px_28px_rgba(0,0,0,0.65)]"
           >
             {/* Animated Sliding Cyan Selection Indicator */}
             <span
@@ -474,7 +506,7 @@ export const ProjectShowcaseSlider: React.FC<ProjectShowcaseSliderProps> = ({
                   onClick={() => onSelectProject(idx)}
                   aria-current={isSelected ? 'true' : undefined}
                   aria-label={`${ui.projectLabel} ${proj.number}: ${proj.title}`}
-                  className={`relative z-10 flex h-8 min-w-[38px] sm:min-w-[46px] items-center justify-center px-2 font-mono-hud text-[11px] tracking-[0.18em] transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#00FFFF] ${
+                  className={`relative z-10 flex h-9 min-w-[38px] sm:h-8 sm:min-w-[46px] items-center justify-center px-1.5 sm:px-2 font-mono-hud text-[11px] tracking-[0.16em] sm:tracking-[0.18em] transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#00FFFF] ${
                     isSelected
                       ? 'font-semibold text-[#00FFFF]'
                       : 'text-[#9BB4C8] hover:text-[#FFFFFF]'
@@ -490,7 +522,7 @@ export const ProjectShowcaseSlider: React.FC<ProjectShowcaseSliderProps> = ({
             type="button"
             onClick={handleNext}
             aria-label={ui.nextProjectLabel}
-            className="flex h-9 w-9 items-center justify-center border border-[#00FFFF]/32 bg-[#050C14]/68 md:backdrop-blur-[10px] text-[#D8EEF8] transition-colors duration-150 hover:border-[#00FFFF] hover:bg-[#0A2230]/85 hover:text-[#00FFFF] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00FFFF]"
+            className="flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center border border-[#00FFFF]/35 bg-[#050C14]/76 backdrop-blur-[8px] md:backdrop-blur-[10px] text-[#D8EEF8] transition-colors duration-150 hover:border-[#00FFFF] hover:bg-[#0A2230]/85 hover:text-[#00FFFF] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00FFFF]"
           >
             <ChevronRight className="h-4 w-4" />
           </button>

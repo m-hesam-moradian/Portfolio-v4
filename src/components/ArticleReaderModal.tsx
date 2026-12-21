@@ -42,14 +42,14 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
       className="fixed inset-0 z-50 flex flex-col bg-[#05090E]/96 backdrop-blur-xl text-[#FFFFFF] overflow-hidden"
     >
       {/* Top Reader Navigation Bar */}
-      <header className="flex items-center justify-between gap-3 border-b border-[#00FFFF]/25 bg-[#070E16]/90 px-4 py-3 sm:px-8 sm:py-4 shrink-0">
+      <header className="flex items-center justify-between gap-2 sm:gap-3 border-b border-[#00FFFF]/25 bg-[#070E16]/90 px-3.5 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-8 sm:py-4 shrink-0">
         <button
           type="button"
           onClick={onClose}
-          className="inline-flex min-h-[38px] items-center gap-2 border border-[#00FFFF]/45 bg-[#0A1822]/85 px-3.5 py-1.5 font-mono-hud text-[10px] sm:text-[11px] tracking-[0.16em] text-[#D8FFFF] hover:border-[#00FFFF] hover:bg-[#00FFFF]/15 hover:text-[#FFFFFF] transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#00FFFF]"
+          className="inline-flex min-h-[40px] items-center gap-2 border border-[#00FFFF]/45 bg-[#0A1822]/85 px-3 sm:px-3.5 py-1.5 font-mono-hud text-[10px] sm:text-[11px] tracking-[0.14em] sm:tracking-[0.16em] text-[#D8FFFF] hover:border-[#00FFFF] hover:bg-[#00FFFF]/15 hover:text-[#FFFFFF] transition-colors cursor-pointer min-w-0 focus-visible:outline-2 focus-visible:outline-[#00FFFF]"
         >
-          <ArrowLeft className="w-3.5 h-3.5 text-[#00FFFF]" />
-          <span>{ui.backToKnowledge}</span>
+          <ArrowLeft className="w-3.5 h-3.5 text-[#00FFFF] shrink-0" />
+          <span className="truncate max-w-[138px] sm:max-w-none">{ui.backToKnowledge}</span>
         </button>
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
@@ -63,7 +63,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
                     type="button"
                     aria-pressed={active}
                     onClick={() => onSelectArticle(idx)}
-                    className={`px-3 py-1 tracking-widest transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#00FFFF] ${
+                    className={`min-h-[34px] px-3 py-1 tracking-widest transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#00FFFF] ${
                       active
                         ? 'bg-[#00FFFF] text-[#050C14] font-semibold'
                         : 'text-[#8FA4B5] hover:text-[#FFFFFF]'
@@ -80,7 +80,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={ui.closeModal}
-            className="flex h-9 w-9 items-center justify-center border border-[#8A929A]/40 bg-[#0A131C] text-[#CBD5E1] hover:border-[#00FFFF] hover:text-[#00FFFF] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00FFFF]"
+            className="flex h-10 w-10 items-center justify-center border border-[#8A929A]/40 bg-[#0A131C] text-[#CBD5E1] hover:border-[#00FFFF] hover:text-[#00FFFF] transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00FFFF]"
           >
             <X className="w-4 h-4" />
           </button>
@@ -88,7 +88,7 @@ export const ArticleReaderModal: React.FC<ArticleReaderModalProps> = ({
       </header>
 
       {/* Scrollable Article Content Body */}
-      <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-8 sm:py-10">
+      <div className="flex-1 overflow-y-auto overscroll-contain touch-pan-y px-4 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-8 sm:py-10">
         <article className="mx-auto max-w-[760px] space-y-6">
           {/* Quantum State Header & Metadata */}
           <div className="space-y-4 border-b border-[#00FFFF]/20 pb-6">

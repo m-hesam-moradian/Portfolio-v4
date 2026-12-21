@@ -45,13 +45,13 @@ export const LanguageSwitch: React.FC<LanguageSwitchProps> = ({ locale, onChange
     <div
       role="group"
       aria-label="Language toggle"
-      className="pointer-events-auto inline-flex items-center gap-2 select-none"
+      className="pointer-events-auto inline-flex items-center gap-1.5 sm:gap-2 select-none shrink-0"
     >
       <button
         type="button"
         onClick={() => onChange('en')}
         aria-label="Switch language to English"
-        className={`font-mono-hud text-[11px] font-semibold tracking-wider transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00FFFF] ${
+        className={`font-mono-hud text-[10.5px] sm:text-[11px] font-semibold tracking-wider transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00FFFF] ${
           !isGerman ? 'text-[#FFFFFF]' : 'text-[#6B7684] hover:text-[#B8C4D0]'
         }`}
       >
@@ -64,7 +64,7 @@ export const LanguageSwitch: React.FC<LanguageSwitchProps> = ({ locale, onChange
         aria-checked={isGerman}
         aria-label={isGerman ? 'Switch language to English' : 'Sprache auf Deutsch wechseln'}
         onClick={() => onChange(isGerman ? 'en' : 'de')}
-        className="relative inline-flex h-[26px] w-[52px] shrink-0 items-center rounded-full border-2 border-[#FFFFFF]/90 p-[2px] shadow-[0_0_16px_rgba(0,255,255,0.22),0_4px_14px_rgba(0,0,0,0.65)] transition-all hover:border-[#00FFFF] hover:shadow-[0_0_20px_rgba(0,255,255,0.4)] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00FFFF] overflow-hidden"
+        className="relative inline-flex h-[24px] w-[46px] sm:h-[26px] sm:w-[52px] shrink-0 items-center rounded-full border-2 border-[#FFFFFF]/90 p-[2px] shadow-[0_0_16px_rgba(0,255,255,0.22),0_4px_14px_rgba(0,0,0,0.65)] transition-all hover:border-[#00FFFF] hover:shadow-[0_0_20px_rgba(0,255,255,0.4)] cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00FFFF] overflow-hidden"
       >
         {/* Full-bleed Flag Background inside Pill Track */}
         <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-full">
@@ -79,8 +79,8 @@ export const LanguageSwitch: React.FC<LanguageSwitchProps> = ({ locale, onChange
         {/* Sliding White Thumb Knob (Left = EN, Right = DE) */}
         <span
           aria-hidden="true"
-          className={`relative z-10 block h-[18px] w-[18px] rounded-full bg-[#FFFFFF] shadow-[0_2px_6px_rgba(0,0,0,0.65)] transition-transform duration-300 ease-out ${
-            isGerman ? 'translate-x-[26px]' : 'translate-x-0'
+          className={`relative z-10 block h-[16px] w-[16px] sm:h-[18px] sm:w-[18px] rounded-full bg-[#FFFFFF] shadow-[0_2px_6px_rgba(0,0,0,0.65)] transition-transform duration-300 ease-out ${
+            isGerman ? 'translate-x-[22px] sm:translate-x-[26px]' : 'translate-x-0'
           }`}
         />
       </button>

@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { ArrowRight, Atom, Clock, Cpu } from 'lucide-react';
 import { ResumeData, ResumeResearchArticle } from '../data/resume';
 
@@ -55,6 +55,30 @@ export const QuantumKnowledgeHud: React.FC<QuantumKnowledgeHudProps> = ({
   const safeActiveIdx = count > 0 ? ((activeArticleIdx % count) + count) % count : 0;
   const activeArticle: ResumeResearchArticle | undefined = articles[safeActiveIdx];
   const ui = resume.ui;
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length !== 1 || count < 2) return;
+    touchStartRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+    };
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    const start = touchStartRef.current;
+    touchStartRef.current = null;
+    if (!start || e.changedTouches.length !== 1 || count < 2) return;
+    const dx = e.changedTouches[0].clientX - start.x;
+    const dy = e.changedTouches[0].clientY - start.y;
+    if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      if (dx < 0) {
+        onSelectArticle((safeActiveIdx + 1) % count);
+      } else {
+        onSelectArticle((safeActiveIdx - 1 + count) % count);
+      }
+    }
+  };
 
   useEffect(() => {
     if (revealAmount <= 0.4 || count < 2) return;
@@ -91,11 +115,14 @@ export const QuantumKnowledgeHud: React.FC<QuantumKnowledgeHudProps> = ({
   return (
     <div
       aria-live="polite"
+      data-quantum-hud="true"
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
       style={{
         opacity: revealAmount,
         transform: `translate3d(0, ${((1 - enterT) * 10).toFixed(1)}px, 0)`,
       }}
-      className="pointer-events-none fixed inset-0 z-30 flex flex-col justify-between px-4 pt-[58px] pb-[66px] sm:px-7 sm:pt-7 sm:pb-[80px]"
+      className="pointer-events-none fixed inset-0 z-30 flex flex-col justify-between pl-4 pr-12 pt-[max(96px,calc(env(safe-area-inset-top)+88px))] pb-[max(82px,calc(env(safe-area-inset-bottom)+74px))] sm:px-7 sm:pt-7 sm:pb-[86px]"
     >
       {/* ================================================================= */}
       {/* TOP-CENTER: EXPLORE ARTICLES QUANTUM HUD HEADER                   */}
@@ -219,7 +246,7 @@ export const QuantumKnowledgeHud: React.FC<QuantumKnowledgeHudProps> = ({
             <button
               type="button"
               onClick={() => onReadArticle(safeActiveIdx)}
-              className="group relative inline-flex min-h-[42px] items-center gap-3 px-6 py-2 font-mono-hud text-[11px] font-medium tracking-[0.2em] text-[#D8FFFF] transition-all duration-200 hover:text-[#041018] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#00FFFF] motion-reduce:transition-none"
+              className="group relative inline-flex min-h-[44px] items-center gap-3 px-6 py-2 font-mono-hud text-[11px] font-medium tracking-[0.2em] text-[#D8FFFF] transition-all duration-200 hover:text-[#041018] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#00FFFF] motion-reduce:transition-none"
             >
               <ChamferOutlineSvg
                 chamfer={10}
@@ -277,7 +304,7 @@ export const QuantumKnowledgeHud: React.FC<QuantumKnowledgeHudProps> = ({
                       type="button"
                       aria-pressed={isActive}
                       onClick={() => onSelectArticle(idx)}
-                      className={`inline-flex min-h-[34px] items-center gap-2 px-2 sm:px-2.5 py-1 font-mono-hud text-[11px] tracking-[0.18em] transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#00FFFF] motion-reduce:transition-none ${
+                      className={`inline-flex min-h-[40px] sm:min-h-[34px] items-center gap-2 px-2.5 py-1 font-mono-hud text-[11px] tracking-[0.18em] transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#00FFFF] motion-reduce:transition-none ${
                         isActive
                           ? 'text-[#FFFFFF] font-semibold'
                           : 'text-[#8EA5B5] hover:text-[#E6FFFF]'

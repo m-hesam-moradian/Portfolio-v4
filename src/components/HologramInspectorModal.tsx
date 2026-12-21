@@ -271,17 +271,20 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
           transform: `translate3d(0, ${((1 - enterT) * 14).toFixed(1)}px, 0)`,
           willChange: 'transform, opacity',
         }}
-        className="pointer-events-none fixed inset-0 z-30 flex flex-col justify-between pl-3.5 pr-12 pt-11 pb-[72px] sm:pl-6 sm:pr-14 sm:pt-20 sm:pb-24 gap-1.5 sm:gap-2"
+        className="pointer-events-none fixed inset-0 z-30 flex flex-col justify-between pl-3.5 pr-11 pt-[max(5.5rem,calc(env(safe-area-inset-top)+4.8rem))] pb-[max(4.9rem,calc(env(safe-area-inset-bottom)+4.3rem))] sm:pl-6 sm:pr-14 sm:pt-20 sm:pb-24 gap-1.5 sm:gap-2"
       >
         {/* Right-Half (desktop) / Lower-Half (mobile) Docked Contact Card */}
         <div className="flex-1 flex items-end md:items-center justify-center md:justify-end md:pr-6 lg:pr-10 min-h-0">
-          <div className="pointer-events-auto relative w-full md:w-[46%] lg:w-[43%] max-w-[490px] border border-[#00FFFF]/45 bg-[#080C12]/94 shadow-[0_14px_48px_rgba(0,0,0,0.78)]">
+          <div
+            data-scroll-card="true"
+            className="pointer-events-auto relative w-full md:w-[46%] lg:w-[43%] max-w-[490px] border border-[#00FFFF]/45 bg-[#080C12]/94 shadow-[0_14px_48px_rgba(0,0,0,0.78)]"
+          >
             <span aria-hidden="true" className="pointer-events-none absolute -top-[1px] -left-[1px] h-3.5 w-3.5 border-t-2 border-l-2 border-[#00FFFF]" />
             <span aria-hidden="true" className="pointer-events-none absolute -top-[1px] -right-[1px] h-3.5 w-3.5 border-t-2 border-r-2 border-[#00FFFF]" />
             <span aria-hidden="true" className="pointer-events-none absolute -bottom-[1px] -left-[1px] h-3.5 w-3.5 border-b-2 border-l-2 border-[#00FFFF]" />
             <span aria-hidden="true" className="pointer-events-none absolute -bottom-[1px] -right-[1px] h-3.5 w-3.5 border-b-2 border-r-2 border-[#00FFFF]" />
 
-            <div className="p-4 sm:p-6 overflow-x-hidden">
+            <div className="max-h-[calc(100dvh-14.2rem)] md:max-h-none overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y p-3.5 sm:p-6">
               {pedestalMode === 'email' && (
                 <div className="space-y-3 sm:space-y-4">
                   <div className="flex items-center justify-between gap-2 border-b border-[#8A929A]/25 pb-2.5 sm:pb-3">
@@ -521,12 +524,12 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
                         </label>
                         <textarea
                           id="contact-message"
-                          rows={3}
+                          rows={2}
                           value={messageText}
                           disabled={isSending}
                           onChange={(e) => setMessageText(e.target.value)}
                           placeholder={ui.messagePlaceholder}
-                          className="w-full border border-[#8A929A]/45 bg-[#090F17]/95 px-3 py-2 text-sm text-[#FFFFFF] placeholder:text-[#8A929A] focus:border-[#00FFFF] focus:outline-none resize-none disabled:opacity-60"
+                          className="w-full sm:min-h-[86px] border border-[#8A929A]/45 bg-[#090F17]/95 px-3 py-2 text-sm text-[#FFFFFF] placeholder:text-[#8A929A] focus:border-[#00FFFF] focus:outline-none resize-none disabled:opacity-60"
                         />
                       </div>
                       {formError && (
@@ -586,7 +589,7 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
                   type="button"
                   onClick={() => onSelectPedestalMode(m.id)}
                   aria-pressed={isActive}
-                  className={`flex flex-col sm:flex-row min-h-[50px] sm:min-h-[56px] items-center justify-center sm:justify-start gap-1 sm:gap-2.5 px-1 py-1.5 sm:px-3.5 sm:py-2.5 text-center sm:text-left transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00FFFF] ${
+                  className={`flex flex-col sm:flex-row min-h-[46px] sm:min-h-[56px] items-center justify-center sm:justify-start gap-0.5 sm:gap-2.5 px-1 py-1 sm:px-3.5 sm:py-2.5 text-center sm:text-left transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00FFFF] ${
                     isActive
                       ? 'border-2 border-[#00FFFF] bg-[#0B1E28]/92 text-[#FFFFFF] shadow-[0_0_24px_rgba(0,255,255,0.28)]'
                       : 'border border-[#8A929A]/45 bg-[#080C12]/88 text-[#D6E0E8] hover:border-[#00FFFF]/80 hover:bg-[#0B141D]/92 hover:text-[#FFFFFF]'
@@ -598,7 +601,7 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
                     }`}
                   />
                   <div className="min-w-0 sm:flex-1">
-                    <p className="text-[11px] sm:text-sm font-semibold tracking-wide whitespace-nowrap truncate">
+                    <p className="text-[10px] sm:text-sm font-semibold tracking-wide whitespace-nowrap truncate">
                       <span className="sm:hidden">{m.shortLabel}</span>
                       <span className="hidden sm:inline">{m.label}</span>
                     </p>
@@ -660,18 +663,15 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
     willChange: 'transform, opacity',
   };
 
-  const isScrollableInteractive = activeCard === 'experience';
-
   return (
     <div
       aria-live="polite"
-      className={`pointer-events-none fixed inset-0 z-30 flex items-end md:items-center ${wrapperAlignClass} pl-3.5 pr-12 pt-14 pb-[72px] sm:pl-6 sm:pr-14 sm:pb-24`}
+      className={`pointer-events-none fixed inset-0 z-30 flex items-end md:items-center ${wrapperAlignClass} pl-3.5 pr-11 pt-[max(5.5rem,calc(env(safe-area-inset-top)+4.8rem))] pb-[max(4.9rem,calc(env(safe-area-inset-bottom)+4.3rem))] sm:pl-6 sm:pr-14 sm:pb-24`}
     >
       <div
         style={animStyle}
-        className={`relative ${cardWidthClass} border border-[#00FFFF]/45 bg-[#080C12]/94 ${
-          isScrollableInteractive ? 'pointer-events-auto md:pointer-events-auto' : 'pointer-events-none'
-        } shadow-[0_14px_48px_rgba(0,0,0,0.78)]`}
+        data-scroll-card="true"
+        className={`relative ${cardWidthClass} border border-[#00FFFF]/45 bg-[#080C12]/94 pointer-events-auto shadow-[0_14px_48px_rgba(0,0,0,0.78)]`}
       >
         {/* Crisp Pure Cyan Corner Reticles */}
         <span aria-hidden="true" className="pointer-events-none absolute -top-[1px] -left-[1px] h-3.5 w-3.5 border-t-2 border-l-2 border-[#00FFFF]" />
@@ -683,9 +683,9 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
         {/* CH.02 // ABOUT ME                                                  */}
         {/* ================================================================= */}
         {activeCard === 'about' && (
-          <div className="p-4 sm:p-5 md:p-6 min-h-[55vh] md:min-h-0 flex flex-col justify-between gap-3 sm:gap-4 overflow-x-hidden">
-            <div className="flex items-start sm:items-center gap-3.5 sm:gap-4 border-b border-[#8A929A]/25 pb-3.5 sm:pb-4">
-              <div className="relative h-[72px] w-[72px] sm:h-[86px] sm:w-[86px] shrink-0 overflow-hidden border border-[#00FFFF]/55 bg-[#06090D]">
+          <div className="p-3.5 sm:p-5 md:p-6 max-h-[52dvh] sm:max-h-[56dvh] md:max-h-none overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y flex flex-col justify-between gap-2.5 sm:gap-4">
+            <div className="flex items-start sm:items-center gap-3 sm:gap-4 border-b border-[#8A929A]/25 pb-3 sm:pb-4">
+              <div className="relative h-[62px] w-[62px] sm:h-[86px] sm:w-[86px] shrink-0 overflow-hidden border border-[#00FFFF]/55 bg-[#06090D]">
                 {hasPhoto ? (
                   <>
                     <HoloGridBackdrop />
@@ -779,7 +779,7 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
         {/* CH.03 // EXPERIENCE ONLY (nothing else)                            */}
         {/* ================================================================= */}
         {activeCard === 'experience' && (
-          <div className="max-h-[62vh] sm:max-h-[64vh] md:max-h-none overflow-y-auto overflow-x-hidden md:overflow-visible touch-pan-y p-4 md:p-5 space-y-2.5">
+          <div className="max-h-[43dvh] sm:max-h-[46dvh] md:max-h-none overflow-y-auto overflow-x-hidden md:overflow-visible overscroll-contain touch-pan-y p-3.5 sm:p-4 md:p-5 space-y-2.5">
             <div className="flex items-center justify-between border-b border-[#8A929A]/25 pb-1.5">
               <p className="font-mono-hud text-[10px] tracking-widest text-[#00FFFF]">
                 {ui.experienceHeading}

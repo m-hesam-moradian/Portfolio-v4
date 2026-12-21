@@ -624,37 +624,25 @@ export function buildDriftChamber(glowTex: THREE.CanvasTexture, lowDetail = fals
   });
 
   // 1. Translucent Obsidian-Glass Spherical Neuron Somas + Inner Nucleus + Smooth Halo Rings
-  const somaGeo = new THREE.SphereGeometry(0.35, lowDetail ? 18 : 36, lowDetail ? 14 : 28);
-  const somaMat = lowDetail
-    ? new THREE.MeshStandardMaterial({
-        color: 0x051118,
-        emissive: new THREE.Color(0x00ffff),
-        emissiveIntensity: 0.18,
-        roughness: 0.12,
-        metalness: 0.22,
-        envMapIntensity: 0.9,
-        transparent: true,
-        opacity: 0.64,
-        depthWrite: false,
-      })
-    : new THREE.MeshPhysicalMaterial({
-        color: 0x051118,
-        emissive: new THREE.Color(0x00ffff),
-        emissiveIntensity: 0.12,
-        roughness: 0.08,
-        metalness: 0.18,
-        clearcoat: 1.0,
-        clearcoatRoughness: 0.06,
-        envMapIntensity: 1.15,
-        transparent: true,
-        opacity: 0.62,
-        depthWrite: false,
-      });
+  const somaGeo = new THREE.SphereGeometry(0.35, lowDetail ? 24 : 36, lowDetail ? 18 : 28);
+  const somaMat = new THREE.MeshPhysicalMaterial({
+    color: 0x051118,
+    emissive: new THREE.Color(0x00ffff),
+    emissiveIntensity: 0.12,
+    roughness: 0.08,
+    metalness: 0.18,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.06,
+    envMapIntensity: 1.15,
+    transparent: true,
+    opacity: 0.62,
+    depthWrite: false,
+  });
   const somaInstanced = new THREE.InstancedMesh(somaGeo, somaMat, neurons.length);
   somaInstanced.frustumCulled = false;
   root.add(somaInstanced);
 
-  const nucleusGeo = new THREE.SphereGeometry(0.11, lowDetail ? 10 : 20, lowDetail ? 8 : 16);
+  const nucleusGeo = new THREE.SphereGeometry(0.11, lowDetail ? 14 : 20, lowDetail ? 10 : 16);
   const nucleusMat = new THREE.MeshBasicMaterial({
     color: 0xb8ffff,
     transparent: true,
@@ -664,7 +652,7 @@ export function buildDriftChamber(glowTex: THREE.CanvasTexture, lowDetail = fals
   nucleusInstanced.frustumCulled = false;
   root.add(nucleusInstanced);
 
-  const ringGeo = new THREE.TorusGeometry(0.43, 0.015, lowDetail ? 8 : 14, lowDetail ? 32 : 56);
+  const ringGeo = new THREE.TorusGeometry(0.43, 0.015, lowDetail ? 10 : 14, lowDetail ? 40 : 56);
   const ringMat = new THREE.MeshBasicMaterial({
     color: 0x00ffff,
     transparent: true,
@@ -697,34 +685,21 @@ export function buildDriftChamber(glowTex: THREE.CanvasTexture, lowDetail = fals
   const heroGroup = new THREE.Group();
   root.add(heroGroup);
 
-  const heroOuterGeo = new THREE.SphereGeometry(0.68, lowDetail ? 22 : 40, lowDetail ? 16 : 32);
-  const heroOuterMat = lowDetail
-    ? new THREE.MeshStandardMaterial({
-        color: 0x06161e,
-        emissive: new THREE.Color(0x00ffff),
-        emissiveIntensity: 0.18,
-        roughness: 0.12,
-        metalness: 0.24,
-        envMapIntensity: 0.9,
-        transparent: true,
-        opacity: 0.32,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-      })
-    : new THREE.MeshPhysicalMaterial({
-        color: 0x06161e,
-        emissive: new THREE.Color(0x00ffff),
-        emissiveIntensity: 0.14,
-        roughness: 0.1,
-        metalness: 0.22,
-        clearcoat: 1.0,
-        clearcoatRoughness: 0.06,
-        envMapIntensity: 1.1,
-        transparent: true,
-        opacity: 0.3,
-        depthWrite: false,
-        side: THREE.DoubleSide,
-      });
+  const heroOuterGeo = new THREE.SphereGeometry(0.68, lowDetail ? 28 : 40, lowDetail ? 22 : 32);
+  const heroOuterMat = new THREE.MeshPhysicalMaterial({
+    color: 0x06161e,
+    emissive: new THREE.Color(0x00ffff),
+    emissiveIntensity: 0.14,
+    roughness: 0.1,
+    metalness: 0.22,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.06,
+    envMapIntensity: 1.1,
+    transparent: true,
+    opacity: 0.3,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
   const heroOuterSphere = new THREE.Mesh(heroOuterGeo, heroOuterMat);
   heroOuterSphere.renderOrder = 6;
   heroGroup.add(heroOuterSphere);
@@ -1176,7 +1151,11 @@ export function buildIrisChamber(
   disposables.push(starGeo, starMat);
 
   // Shared GLSL 3D turbulent noise block (seam-free circular sampling via cos/sin + log(r))
+  // Always request highp precision so mobile GPUs render identical fine plasma turbulence as desktop
   const GLSL_NOISE_3D = `
+    #ifdef GL_FRAGMENT_PRECISION_HIGH
+    precision highp float;
+    #endif
     float hash31(vec3 p) {
       p = fract(p * 0.1031);
       p += dot(p, p.yzx + 33.33);
@@ -1206,7 +1185,7 @@ export function buildIrisChamber(
     float fbm3(vec3 p) {
       float v = 0.0;
       float a = 0.54;
-      for (int i = 0; i < ${lowDetail ? 2 : 4}; i++) {
+      for (int i = 0; i < 4; i++) {
         v += a * noise3(p);
         p = p * 2.04 + vec3(17.1, 31.7, 13.3);
         a *= 0.5;
@@ -1226,7 +1205,7 @@ export function buildIrisChamber(
 
   // 1. Pure #000000 Event Horizon Void — zero light escapes inside
   const horizonRadius = 1.06;
-  const horizonGeo = new THREE.SphereGeometry(horizonRadius, lowDetail ? 36 : 64, lowDetail ? 28 : 64);
+  const horizonGeo = new THREE.SphereGeometry(horizonRadius, lowDetail ? 48 : 64, lowDetail ? 40 : 64);
   const horizonMat = new THREE.MeshBasicMaterial({
     color: 0x000000,
     depthWrite: true,
@@ -1240,7 +1219,7 @@ export function buildIrisChamber(
 
   // 2. Camera-aligned Gravitational Lensing Halo + Razor Einstein Photon Ring
   //    Flares smoothly outward near the equatorial plane like relativistic spacetime bending.
-  const haloGeo = new THREE.RingGeometry(1.065, 3.85, lowDetail ? 96 : 220, lowDetail ? 16 : 64);
+  const haloGeo = new THREE.RingGeometry(1.065, 3.85, lowDetail ? 144 : 220, lowDetail ? 40 : 64);
   const haloMat = new THREE.ShaderMaterial({
     uniforms: {
       uTime: { value: 0 },
@@ -1366,7 +1345,7 @@ export function buildIrisChamber(
   disposables.push(haloGeo, haloMat);
 
   // 3. Tilted 3D Volumetric Turbulent Accretion Disk (NormalBlending: dark outer dust clouds + bright cyan-white inner core)
-  const diskGeo = new THREE.RingGeometry(1.07, 7.6, lowDetail ? 96 : 220, lowDetail ? 20 : 72);
+  const diskGeo = new THREE.RingGeometry(1.07, 7.6, lowDetail ? 160 : 220, lowDetail ? 48 : 72);
   diskGeo.rotateX(-Math.PI / 2);
 
   const diskMat = new THREE.ShaderMaterial({
@@ -1465,7 +1444,7 @@ export function buildIrisChamber(
   disposables.push(diskGeo, diskMat);
 
   // 4. Subtle Additive Inner Equatorial Corona (soft pure white -> cyan incandescent glow close to horizon)
-  const coronaGeo = new THREE.RingGeometry(1.08, 3.15, lowDetail ? 80 : 180, lowDetail ? 10 : 32);
+  const coronaGeo = new THREE.RingGeometry(1.08, 3.15, lowDetail ? 128 : 180, lowDetail ? 20 : 32);
   coronaGeo.rotateX(-Math.PI / 2);
   const coronaMat = new THREE.ShaderMaterial({
     uniforms: {

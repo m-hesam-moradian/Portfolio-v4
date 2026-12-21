@@ -309,10 +309,10 @@ function sampleDetailedFlight(
     const u = (p - 0.3) / (DETAILED_CHAMBERS[2].scrollAt - 0.3);
     const eased = 1 - Math.pow(1 - u, 2.6);
     if (isMobileLayout) {
-      _vA.set(0.0, -15.0, 10.0);
-      _vB.set(0.0, -17.6, 9.8);
-      _vC.set(0.0, -32.6, -12.0);
-      _vD.set(0.0, -34.0, -12.0);
+      _vA.set(0.0, -19.2, 4.8);
+      _vB.set(0.0, -20.6, 3.8);
+      _vC.set(0.0, -26.8, -12.0);
+      _vD.set(0.0, -27.6, -12.0);
     } else {
       _vA.set(-4.2, -17.9, 1.4);
       _vB.set(...DETAILED_CHAMBERS[2].camPos);
@@ -347,10 +347,10 @@ function sampleDetailedFlight(
     portalFlyProgress = eased * 0.08;
 
     if (isMobileLayout) {
-      _vA.set(0.0, -17.6, 9.8);
-      _vB.set(0.0, -17.9, 9.2);
-      _vC.set(0.0, -34.0, -12.0);
-      _vD.set(0.0, -33.6, -12.0);
+      _vA.set(0.0, -20.6, 3.8);
+      _vB.set(0.0, -20.8, 3.1);
+      _vC.set(0.0, -27.6, -12.0);
+      _vD.set(0.0, -27.3, -12.0);
     } else {
       _vA.set(...DETAILED_CHAMBERS[2].camPos);
       _vB.set(-4.05, -21.6, -0.9);
@@ -386,9 +386,9 @@ function sampleDetailedFlight(
     portalFlyProgress = 0.08 + eased * 0.92;
 
     if (isMobileLayout) {
-      _vA.set(0.0, -17.9, 9.2);
-      _vMid.set(coreWorld.x, coreWorld.y + 0.5, coreWorld.z + 4.0);
-      _vC.set(0.0, -33.6, -12.0);
+      _vA.set(0.0, -20.8, 3.1);
+      _vMid.set(coreWorld.x, coreWorld.y + 0.55, coreWorld.z + 3.8);
+      _vC.set(0.0, -27.3, -12.0);
     } else {
       _vA.set(-4.05, -21.6, -0.9);
       _vMid.set(coreWorld.x - 1.2, coreWorld.y + 0.65, coreWorld.z + 3.6);
@@ -866,7 +866,7 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
           antialias: !isSoftwareGl,
           powerPreference: 'high-performance',
           alpha: false,
-          precision: mobileLowDetail ? 'mediump' : 'highp',
+          precision: 'highp',
         });
       } catch {
         setWebglError(true);
@@ -887,7 +887,7 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
 
     renderer.setSize(width, height);
     renderer.setPixelRatio(
-      isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, mobileLowDetail ? 1.15 : 1.5)
+      isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, mobileLowDetail || width < 768 ? 1.75 : 1.5)
     );
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -930,7 +930,11 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
     controls.dampingFactor = 0.055;
     controls.enableZoom = false; // Page scroll drives chamber transitions cleanly
     controls.enablePan = false;
-    controls.rotateSpeed = 0.65;
+    controls.rotateSpeed = isMobileRef.current ? 0.55 : 0.65;
+    controls.touches = {
+      ONE: THREE.TOUCH.ROTATE,
+      TWO: THREE.TOUCH.ROTATE,
+    };
     if (isMobileRef.current) {
       controls.target.set(0.0, 1.55, 0.0);
     } else {
@@ -990,9 +994,9 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
     await yieldFrame();
     if (disposed) return;
 
-    const maxAniso = mobileLowDetail ? 1 : Math.min(4, renderer.capabilities.getMaxAnisotropy());
-    const texSize = mobileLowDetail ? 256 : 512;
-    const circuitSize = mobileLowDetail ? 512 : 1024;
+    const maxAniso = isSoftwareGl ? 1 : Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    const texSize = isSoftwareGl ? 256 : 512;
+    const circuitSize = isSoftwareGl ? 512 : 1024;
     const glowTex = createPureCyanGlowTexture();
     const neutralGlowTex = createNeutralGlowTexture();
     const basaltMaps = createBasaltPBRTextures(maxAniso, 1, 2.6, texSize);
@@ -1078,7 +1082,7 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
       glowTex,
       neutralGlowTex,
       RESUME_DATA.keySkills,
-      mobileLowDetail
+      isSoftwareGl
     );
     scene.add(irisChamber.root);
 
@@ -1272,7 +1276,8 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
     const onCanvasPointerUp = (e: PointerEvent) => {
       const dx = e.clientX - downClientX;
       const dy = e.clientY - downClientY;
-      if (dx * dx + dy * dy > 42) return;
+      const maxTapSq = e.pointerType === 'touch' ? 225 : 49;
+      if (dx * dx + dy * dy > maxTapSq) return;
 
       if (researchChamber.root.visible) {
         const picked = pickQuantumStateAt(e.clientX, e.clientY);
@@ -1316,12 +1321,13 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
       lastH = h;
       const aspect = w / Math.max(1, h);
       isMobileRef.current = w < 768;
+      controls.rotateSpeed = isMobileRef.current ? 0.55 : 0.65;
       camera.aspect = aspect;
       camera.fov = getResponsiveFov(aspect);
       camera.updateProjectionMatrix();
       const pr = isSoftwareGl
         ? 1
-        : Math.min(window.devicePixelRatio || 1, mobileLowDetail || w < 768 ? 1.15 : 1.5);
+        : Math.min(window.devicePixelRatio || 1, mobileLowDetail || w < 768 ? 1.75 : 1.5);
       renderer.setSize(w, h);
       renderer.setPixelRatio(pr);
     };
