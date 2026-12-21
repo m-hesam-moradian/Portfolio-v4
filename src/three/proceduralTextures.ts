@@ -589,4 +589,180 @@ export function createSkillPlanetLabelTexture(
   return { tex, aspect: width / height };
 }
 
+/**
+ * Generates a unique seeded obsidian circuit-trace texture pair (diffuse + emissive)
+ * so every cube face in CH.01 displays distinct procedural traces instead of a stamped tile.
+ */
+export function createCircuitFaceTexture(seed: number): {
+  map: THREE.CanvasTexture;
+  emissiveMap: THREE.CanvasTexture;
+} {
+  let s = (Math.imul(seed | 0, 1664525) + 1013904223) >>> 0;
+  const rand = () => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+
+  const size = 256;
+  const diffCanvas = document.createElement('canvas');
+  diffCanvas.width = size;
+  diffCanvas.height = size;
+  const dCtx = diffCanvas.getContext('2d')!;
+
+  const emCanvas = document.createElement('canvas');
+  emCanvas.width = size;
+  emCanvas.height = size;
+  const eCtx = emCanvas.getContext('2d')!;
+
+  // Brushed obsidian-slate base
+  const grad = dCtx.createLinearGradient(0, 0, size, size);
+  grad.addColorStop(0, '#0a0f16');
+  grad.addColorStop(0.5, '#111822');
+  grad.addColorStop(1, '#080c12');
+  dCtx.fillStyle = grad;
+  dCtx.fillRect(0, 0, size, size);
+
+  eCtx.fillStyle = '#000000';
+  eCtx.fillRect(0, 0, size, size);
+
+  // Subtle metallic micro-border bevel
+  dCtx.strokeStyle = 'rgba(0, 220, 235, 0.22)';
+  dCtx.lineWidth = 3;
+  dCtx.strokeRect(4, 4, size - 8, size - 8);
+  eCtx.strokeStyle = 'rgba(0, 255, 255, 0.22)';
+  eCtx.lineWidth = 2;
+  eCtx.strokeRect(4, 4, size - 8, size - 8);
+
+  // Unique grid cell vias and orthogonal traces
+  const step = 16;
+  const traceCount = 14 + Math.floor(rand() * 8);
+  for (let i = 0; i < traceCount; i++) {
+    let x = Math.floor(1 + rand() * 13) * step;
+    let y = Math.floor(1 + rand() * 13) * step;
+    const isBright = rand() > 0.58;
+    const lineAlpha = isBright ? 0.65 + rand() * 0.25 : 0.22 + rand() * 0.2;
+    const lw = isBright ? 1.8 : 1.1;
+
+    dCtx.beginPath();
+    eCtx.beginPath();
+    dCtx.moveTo(x, y);
+    eCtx.moveTo(x, y);
+
+    const segs = 2 + Math.floor(rand() * 4);
+    for (let k = 0; k < segs; k++) {
+      const horiz = (k + i) % 2 === 0;
+      const delta = (Math.floor(rand() * 5) - 2) * step;
+      if (horiz) x = Math.max(step, Math.min(size - step, x + delta));
+      else y = Math.max(step, Math.min(size - step, y + delta));
+      dCtx.lineTo(x, y);
+      eCtx.lineTo(x, y);
+    }
+
+    dCtx.strokeStyle = `rgba(0, 235, 255, ${(lineAlpha * 0.72).toFixed(2)})`;
+    dCtx.lineWidth = lw;
+    dCtx.stroke();
+
+    eCtx.strokeStyle = `rgba(0, 255, 255, ${lineAlpha.toFixed(2)})`;
+    eCtx.lineWidth = lw;
+    eCtx.stroke();
+
+    // Terminal via pad
+    dCtx.beginPath();
+    dCtx.arc(x, y, isBright ? 3.2 : 2.1, 0, Math.PI * 2);
+    dCtx.fillStyle = `rgba(168, 252, 255, ${lineAlpha.toFixed(2)})`;
+    dCtx.fill();
+
+    eCtx.beginPath();
+    eCtx.arc(x, y, isBright ? 3.0 : 2.0, 0, Math.PI * 2);
+    eCtx.fillStyle = `rgba(0, 255, 255, ${lineAlpha.toFixed(2)})`;
+    eCtx.fill();
+  }
+
+  // Unique 2x2 micro-chip pad + hex address stamp
+  const chipX = (2 + Math.floor(rand() * 9)) * step;
+  const chipY = (2 + Math.floor(rand() * 9)) * step;
+  dCtx.fillStyle = '#070b10';
+  dCtx.fillRect(chipX, chipY, step * 2.5, step * 2.0);
+  dCtx.strokeStyle = 'rgba(0, 240, 255, 0.38)';
+  dCtx.lineWidth = 1.4;
+  dCtx.strokeRect(chipX, chipY, step * 2.5, step * 2.0);
+  eCtx.strokeStyle = 'rgba(0, 255, 255, 0.36)';
+  eCtx.lineWidth = 1.2;
+  eCtx.strokeRect(chipX, chipY, step * 2.5, step * 2.0);
+
+  const hexLabel = `0x${((seed * 2654435761) >>> 0).toString(16).slice(0, 4).toUpperCase()}`;
+  dCtx.font = '600 10px "JetBrains Mono", monospace';
+  dCtx.fillStyle = 'rgba(130, 242, 255, 0.56)';
+  dCtx.fillText(hexLabel, 14, size - 14);
+  eCtx.font = '600 10px "JetBrains Mono", monospace';
+  eCtx.fillStyle = 'rgba(0, 255, 255, 0.45)';
+  eCtx.fillText(hexLabel, 14, size - 14);
+
+  const map = new THREE.CanvasTexture(diffCanvas);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = 2;
+  map.needsUpdate = true;
+
+  const emissiveMap = new THREE.CanvasTexture(emCanvas);
+  emissiveMap.colorSpace = THREE.SRGBColorSpace;
+  emissiveMap.anisotropy = 2;
+  emissiveMap.needsUpdate = true;
+
+  return { map, emissiveMap };
+}
+
+/**
+ * Generates a softly radially faded circular sprite containing subtle hex addresses
+ * and mini tensor matrices for CH.02's deep neural volume (zero rectangular edges).
+ */
+export function createNeuralVolumeSpriteTexture(seed: number): THREE.CanvasTexture {
+  let s = (Math.imul(seed | 0, 2246822519) + 3266489917) >>> 0;
+  const rand = () => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
+
+  const size = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+  ctx.clearRect(0, 0, size, size);
+
+  ctx.font = '500 13px "JetBrains Mono", ui-monospace, monospace';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+
+  const lines = [
+    `0x${Math.floor(rand() * 0xffff).toString(16).padStart(4, '0').toUpperCase()}  [${rand().toFixed(2)}, ${rand().toFixed(2)}]`,
+    `T_${seed % 9}  [${(rand() - 0.5).toFixed(2)}, ${(rand() - 0.5).toFixed(2)}, ${rand().toFixed(2)}]`,
+    `σ(Wx+b) = ${(0.5 + rand() * 0.48).toFixed(3)}`,
+    `0x${Math.floor(rand() * 0xffff).toString(16).padStart(4, '0').toUpperCase()}  ∇L=${(rand() * 0.08).toFixed(3)}`,
+    `[${rand().toFixed(1)} ${rand().toFixed(1)} ${rand().toFixed(1)} | ${rand().toFixed(1)}]`,
+    `addr:${Math.floor(rand() * 0xfff).toString(16).padStart(3, '0')}  attn=${rand().toFixed(2)}`,
+    `W${seed % 4}·h = ${(rand() * 1.4 - 0.4).toFixed(2)}`,
+  ];
+
+  lines.forEach((line, i) => {
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(0, 255, 255, 0.58)' : 'rgba(155, 232, 245, 0.36)';
+    ctx.fillText(line, 18 + Math.floor(rand() * 18), 34 + i * 28);
+  });
+
+  // Soft radial alpha mask so edges dissolve cleanly with zero visible rectangle
+  ctx.globalCompositeOperation = 'destination-in';
+  const mask = ctx.createRadialGradient(size / 2, size / 2, size * 0.12, size / 2, size / 2, size * 0.49);
+  mask.addColorStop(0, 'rgba(255,255,255,1)');
+  mask.addColorStop(0.55, 'rgba(255,255,255,0.65)');
+  mask.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = mask;
+  ctx.fillRect(0, 0, size, size);
+  ctx.globalCompositeOperation = 'source-over';
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+
 

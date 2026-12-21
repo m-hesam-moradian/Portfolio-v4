@@ -1,5 +1,5 @@
-import React, { useEffect, useRef } from 'react';
-import { ArrowRight, Atom, Clock, Cpu } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { ArrowRight, Atom, ChevronDown, ChevronUp, Clock, Cpu } from 'lucide-react';
 import { ResumeData, ResumeResearchArticle } from '../data/resume';
 
 interface QuantumKnowledgeHudProps {
@@ -55,6 +55,8 @@ export const QuantumKnowledgeHud: React.FC<QuantumKnowledgeHudProps> = ({
   const safeActiveIdx = count > 0 ? ((activeArticleIdx % count) + count) % count : 0;
   const activeArticle: ResumeResearchArticle | undefined = articles[safeActiveIdx];
   const ui = resume.ui;
+  const isGerman = ui.readArticle.toLowerCase().includes('lesen');
+  const [mobileExpanded, setMobileExpanded] = useState(false);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
@@ -122,12 +124,12 @@ export const QuantumKnowledgeHud: React.FC<QuantumKnowledgeHudProps> = ({
         opacity: revealAmount,
         transform: `translate3d(0, ${((1 - enterT) * 10).toFixed(1)}px, 0)`,
       }}
-      className="pointer-events-none fixed inset-0 z-30 flex flex-col justify-between pl-4 pr-12 pt-[max(96px,calc(env(safe-area-inset-top)+88px))] pb-[max(82px,calc(env(safe-area-inset-bottom)+74px))] sm:px-7 sm:pt-7 sm:pb-[86px]"
+      className="pointer-events-none fixed inset-0 z-30 flex flex-col justify-end md:justify-between px-3 pt-[max(76px,calc(env(safe-area-inset-top)+68px))] pb-[max(68px,calc(env(safe-area-inset-bottom)+60px))] sm:px-7 md:pt-7 md:pb-[86px]"
     >
       {/* ================================================================= */}
-      {/* TOP-CENTER: EXPLORE ARTICLES QUANTUM HUD HEADER                   */}
+      {/* TOP-CENTER: EXPLORE ARTICLES QUANTUM HUD HEADER (Desktop only)    */}
       {/* ================================================================= */}
-      <div className="flex w-full items-center justify-center">
+      <div className="hidden md:flex w-full items-center justify-center">
         <div className="inline-flex items-center gap-2.5 sm:gap-4">
           {/* Left Connector Hairline + Dot */}
           <div aria-hidden="true" className="hidden xs:flex sm:flex items-center gap-1.5">
@@ -163,16 +165,54 @@ export const QuantumKnowledgeHud: React.FC<QuantumKnowledgeHudProps> = ({
       <div className="relative flex flex-1 items-end justify-center md:justify-end md:pr-10 lg:pr-14 md:pb-5 lg:pb-7 min-h-0">
         <div
           key={activeArticle.id}
-          className="pointer-events-auto relative w-full max-w-[400px] md:w-[340px] lg:w-[382px] pb-2 md:pb-0 space-y-2 sm:space-y-3 transition-opacity duration-300 motion-reduce:transition-none"
+          className={`pointer-events-auto relative w-full max-w-[490px] md:w-[340px] lg:w-[382px] rounded-2xl border border-[#00FFFF]/36 bg-[#050f18]/90 backdrop-blur-[12px] md:rounded-none md:border-0 md:bg-transparent md:backdrop-blur-none overflow-hidden md:overflow-visible transition-[max-height] duration-300 ${
+            mobileExpanded ? 'max-h-[68dvh]' : 'max-h-[40dvh]'
+          } md:max-h-none flex flex-col md:block md:space-y-3 motion-reduce:transition-none`}
         >
-          {/* Localized feathered dark-obsidian shadow separating copy cleanly from wireframe grid & atoms without obscuring bottom dock */}
+          {/* Mobile-Only Compact Card Header with integrated 01 | 02 Switcher & Expand Toggle */}
+          <div className="flex md:hidden items-center justify-between gap-2 border-b border-[#00FFFF]/24 bg-[#03101a]/80 px-3 py-1.5 shrink-0">
+            <div role="group" aria-label={ui.selectAState} className="flex items-center gap-1.5">
+              {articles.map((item, idx) => {
+                const isActive = idx === safeActiveIdx;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => onSelectArticle(idx)}
+                    className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-2.5 font-mono-hud text-[10px] tracking-[0.14em] transition-all cursor-pointer whitespace-nowrap ${
+                      isActive
+                        ? 'bg-[#00E8F5] font-semibold text-[#03131c] shadow-[0_0_12px_rgba(0,232,245,0.45)]'
+                        : 'border border-[#00FFFF]/25 bg-[#061824]/80 text-[#89b5c8]'
+                    }`}
+                  >
+                    <Atom className="h-3 w-3 shrink-0" />
+                    <span>{item.stateNumber}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              aria-expanded={mobileExpanded}
+              onClick={() => setMobileExpanded((prev) => !prev)}
+              className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-lg border border-[#00FFFF]/30 bg-[#061d2b]/90 px-2 font-mono-hud text-[9.5px] tracking-[0.08em] text-[#B8F6FF] cursor-pointer whitespace-nowrap"
+            >
+              <span>{mobileExpanded ? (isGerman ? 'Weniger' : 'Less') : (isGerman ? 'Details' : 'Details')}</span>
+              {mobileExpanded ? <ChevronDown className="h-3.5 w-3.5 text-[#00FFFF]" /> : <ChevronUp className="h-3.5 w-3.5 text-[#00FFFF]" />}
+            </button>
+          </div>
+
+          <div className={`p-3.5 md:p-0 space-y-2 sm:space-y-3 ${mobileExpanded ? 'overflow-y-auto overscroll-contain touch-pan-y' : 'overflow-hidden'} md:overflow-visible`}>
+          {/* Localized feathered dark-obsidian shadow (Desktop only) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-x-5 -inset-y-4 -z-10 rounded-[28px] bg-[radial-gradient(ellipse_at_center,rgba(3,8,14,0.88)_0%,rgba(3,8,14,0.68)_54%,rgba(3,8,14,0)_100%)]"
+            className="hidden md:block pointer-events-none absolute -inset-x-5 -inset-y-4 -z-10 rounded-[28px] bg-[radial-gradient(ellipse_at_center,rgba(3,8,14,0.88)_0%,rgba(3,8,14,0.68)_54%,rgba(3,8,14,0)_100%)]"
           />
 
-          {/* Chamfered Article State Stamp + HUD Elbow Leader Line */}
-          <div className="flex items-center gap-2.5">
+          {/* Chamfered Article State Stamp + HUD Elbow Leader Line (Desktop only) */}
+          <div className="hidden md:flex items-center gap-2.5">
             <div className="relative inline-flex items-center gap-2 px-3.5 py-1">
               <ChamferOutlineSvg
                 chamfer={8}
@@ -207,7 +247,7 @@ export const QuantumKnowledgeHud: React.FC<QuantumKnowledgeHudProps> = ({
           {/* Balanced Editorial Title */}
           <h2
             style={{ textWrap: 'balance' }}
-            className="font-display-hud text-lg sm:text-2xl lg:text-[28px] font-medium tracking-tight text-[#FFFFFF] leading-[1.18] drop-shadow-[0_2px_16px_rgba(0,0,0,0.98)]"
+            className="font-display-hud text-[15.5px] sm:text-2xl lg:text-[28px] font-medium tracking-tight text-[#FFFFFF] leading-[1.18] drop-shadow-[0_2px_16px_rgba(0,0,0,0.98)]"
           >
             {activeArticle.title}
           </h2>
@@ -219,7 +259,7 @@ export const QuantumKnowledgeHud: React.FC<QuantumKnowledgeHudProps> = ({
           </div>
 
           {/* Concise Description */}
-          <p className="text-[11.5px] sm:text-[13.5px] leading-relaxed text-[#D4E2EC] drop-shadow-[0_2px_12px_rgba(0,0,0,0.98)] line-clamp-3 sm:line-clamp-none">
+          <p className={`text-[11.5px] sm:text-[13.5px] leading-snug sm:leading-relaxed text-[#D4E2EC] drop-shadow-[0_2px_12px_rgba(0,0,0,0.98)] ${mobileExpanded ? 'line-clamp-none' : 'line-clamp-2'} md:line-clamp-none`}>
             {activeArticle.summary}
           </p>
 
@@ -242,11 +282,11 @@ export const QuantumKnowledgeHud: React.FC<QuantumKnowledgeHudProps> = ({
           </div>
 
           {/* Primary Chamfered READ ARTICLE CTA */}
-          <div className="pt-1">
+          <div className="pt-0.5 md:pt-1">
             <button
               type="button"
               onClick={() => onReadArticle(safeActiveIdx)}
-              className="group relative inline-flex min-h-[42px] items-center gap-3 px-6 py-2 font-mono-hud text-[11px] font-medium tracking-[0.2em] text-[#D8FFFF] transition-all duration-200 hover:text-[#041018] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#00FFFF] motion-reduce:transition-none"
+              className="group relative inline-flex min-h-[44px] md:min-h-[42px] w-full md:w-auto items-center justify-center gap-3 px-6 py-2 font-mono-hud text-[11px] font-medium tracking-[0.2em] text-[#D8FFFF] transition-all duration-200 hover:text-[#041018] cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#00FFFF] motion-reduce:transition-none"
             >
               <ChamferOutlineSvg
                 chamfer={10}
@@ -264,13 +304,14 @@ export const QuantumKnowledgeHud: React.FC<QuantumKnowledgeHudProps> = ({
               <ArrowRight className="relative z-10 h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none" />
             </button>
           </div>
+          </div>
         </div>
       </div>
 
       {/* ================================================================= */}
-      {/* BOTTOM-CENTER: [ ◉ 01 ACTIVE | ○ 02 ] QUANTUM STATE SELECTOR      */}
+      {/* BOTTOM-CENTER: [ ◉ 01 ACTIVE | ○ 02 ] SELECTOR (Desktop only)     */}
       {/* ================================================================= */}
-      <div className="flex w-full items-center justify-center pt-1">
+      <div className="hidden md:flex w-full items-center justify-center pt-1">
         <div className="inline-flex items-center gap-2.5 sm:gap-4">
           {/* Left Hairline & Terminal Dot */}
           <div aria-hidden="true" className="hidden sm:flex items-center">

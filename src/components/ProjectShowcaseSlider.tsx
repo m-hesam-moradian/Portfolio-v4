@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Code2, Cpu, ExternalLink, Lock } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Code2, Cpu, ExternalLink, Lock } from 'lucide-react';
 import { ResumeData, ResumeProject } from '../data/resume';
 
 interface ProjectShowcaseSliderProps {
@@ -41,6 +41,7 @@ export const ProjectShowcaseSlider: React.FC<ProjectShowcaseSliderProps> = ({
   const isGerman = ui.liveDemoLabel.toLowerCase().includes('live-demo');
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const [sweepKey, setSweepKey] = useState(0);
+  const [mobileExpanded, setMobileExpanded] = useState(false);
 
   useEffect(() => {
     setSweepKey((k) => k + 1);
@@ -134,7 +135,7 @@ export const ProjectShowcaseSlider: React.FC<ProjectShowcaseSliderProps> = ({
       {/*    Anchored right-center on desktop so the left GPU server blade      */}
       {/*    (liquid-cooling loops, fans & scan ring) shines unobstructed.      */}
       {/* ===================================================================== */}
-      <div className="pointer-events-none flex w-full box-border justify-center px-3 pb-[128px] sm:px-5 md:items-center md:justify-end md:pb-12 md:pl-8 md:pr-[92px] lg:pr-[112px]">
+      <div className="pointer-events-none flex w-full box-border justify-center px-3 pb-[max(68px,calc(env(safe-area-inset-bottom)+60px))] sm:px-5 md:items-center md:justify-end md:pb-12 md:pl-8 md:pr-[92px] lg:pr-[112px]">
         <div className="pointer-events-auto relative box-border w-full max-w-[min(490px,calc(100vw-24px))] md:w-[min(510px,42vw,calc(100vw-164px))] md:max-w-[min(510px,calc(100vw-148px))]">
           {/* Horizontal Holographic Targeting Link pointing left -> Extended GPU Blade */}
           <div
@@ -155,7 +156,9 @@ export const ProjectShowcaseSlider: React.FC<ProjectShowcaseSliderProps> = ({
           {/* Main Translucent Cyan Glassmorphic Card Surface */}
           <article
             key={sweepKey}
-            className="project-meta-enter relative box-border w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-[#00E5FF]/42 bg-[linear-gradient(155deg,rgba(5,18,28,0.78)_0%,rgba(4,12,20,0.82)_52%,rgba(3,9,15,0.86)_100%)] md:backdrop-blur-[12px] p-4 sm:p-5 md:p-6 shadow-[0_24px_64px_rgba(0,0,0,0.82),0_0_28px_rgba(0,229,255,0.12),inset_0_1px_0_rgba(180,250,255,0.22)]"
+            className={`project-meta-enter relative box-border w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-[#00E5FF]/42 bg-[linear-gradient(155deg,rgba(5,18,28,0.88)_0%,rgba(4,12,20,0.9)_52%,rgba(3,9,15,0.92)_100%)] backdrop-blur-[12px] md:bg-[linear-gradient(155deg,rgba(5,18,28,0.78)_0%,rgba(4,12,20,0.82)_52%,rgba(3,9,15,0.86)_100%)] shadow-[0_24px_64px_rgba(0,0,0,0.82),0_0_28px_rgba(0,229,255,0.12),inset_0_1px_0_rgba(180,250,255,0.22)] transition-[max-height] duration-300 ${
+              mobileExpanded ? 'max-h-[70dvh]' : 'max-h-[42dvh]'
+            } md:max-h-none flex flex-col`}
           >
             {/* Delicate Static Scanlines Texture */}
             <div
@@ -187,9 +190,44 @@ export const ProjectShowcaseSlider: React.FC<ProjectShowcaseSliderProps> = ({
               className="project-sweep-beam pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-[#b8fbff]/20 to-transparent"
             />
 
-            <div className="relative z-10 min-w-0 space-y-3 sm:space-y-3.5">
+            {/* Mobile-Only Integrated Node Switcher Header Row (eliminates double bottom bar) */}
+            <div className="relative z-10 flex md:hidden items-center justify-between gap-1.5 border-b border-[#00E5FF]/24 bg-[#03101a]/75 px-2.5 py-1.5">
+              <div role="tablist" aria-label="GPU server node tabs" className="flex items-center gap-1 min-w-0 overflow-x-auto no-scrollbar">
+                {NODE_SHORT_LABELS.map((label, idx) => {
+                  const isSelected = idx === safeIdx;
+                  return (
+                    <button
+                      key={label}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
+                      onClick={() => onSelectProject(idx)}
+                      className={`inline-flex min-h-[34px] min-w-[38px] items-center justify-center rounded-lg px-2 font-mono-hud text-[10px] tracking-[0.08em] tabular-nums transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                        isSelected
+                          ? 'bg-[#00E8F5] font-semibold text-[#03131c] shadow-[0_0_12px_rgba(0,232,245,0.45)]'
+                          : 'border border-[#00E5FF]/22 bg-[#061824]/80 text-[#89b5c8]'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                aria-expanded={mobileExpanded}
+                onClick={() => setMobileExpanded((prev) => !prev)}
+                className="inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-lg border border-[#00E5FF]/32 bg-[#061d2b]/90 px-2 font-mono-hud text-[9.5px] tracking-[0.08em] text-[#B8F6FF] cursor-pointer whitespace-nowrap"
+              >
+                <span>{mobileExpanded ? (isGerman ? 'Weniger' : 'Less') : (isGerman ? 'Details' : 'Details')}</span>
+                {mobileExpanded ? <ChevronDown className="h-3.5 w-3.5 text-[#00FFFF]" /> : <ChevronUp className="h-3.5 w-3.5 text-[#00FFFF]" />}
+              </button>
+            </div>
+
+            <div className={`relative z-10 min-w-0 p-3 sm:p-5 md:p-6 space-y-2 sm:space-y-3.5 ${mobileExpanded ? 'overflow-y-auto overscroll-contain touch-pan-y' : 'overflow-hidden'} md:overflow-visible`}>
               {/* Top Header: `01 / 05` + `NODE_01 // GPU CLUSTER PROD` + Diagnostic Bar */}
-              <div className="flex min-w-0 items-center justify-between gap-3 border-b border-[#00E5FF]/22 pb-2.5">
+              <div className="hidden md:flex min-w-0 items-center justify-between gap-3 border-b border-[#00E5FF]/22 pb-2.5">
                 <div className="flex min-w-0 items-center gap-2 font-mono-hud text-[10px] sm:text-[10.5px] tracking-[0.14em]">
                   <span className="shrink-0 rounded border border-[#00FFFF]/45 bg-[#00FFFF]/10 px-1.5 py-0.5 font-semibold text-[#C8FBFF] tabular-nums">
                     {nodeNum} / 0{TOTAL_NODES}
@@ -215,7 +253,7 @@ export const ProjectShowcaseSlider: React.FC<ProjectShowcaseSliderProps> = ({
               {/* Bold Main Title in Crisp White/Cyan Display Typography */}
               <h2
                 style={{ textWrap: 'balance' }}
-                className="break-words font-display-hud text-[18px] sm:text-[22px] md:text-[24px] font-semibold leading-[1.18] tracking-tight text-[#FFFFFF] drop-shadow-[0_0_16px_rgba(0,235,255,0.22)]"
+                className="break-words font-display-hud text-[15.5px] sm:text-[22px] md:text-[24px] font-semibold leading-[1.18] tracking-tight text-[#FFFFFF] drop-shadow-[0_0_16px_rgba(0,235,255,0.22)]"
               >
                 {activeProject
                   ? activeProject.title
@@ -225,7 +263,7 @@ export const ProjectShowcaseSlider: React.FC<ProjectShowcaseSliderProps> = ({
               </h2>
 
               {/* Description */}
-              <p className="break-words text-[12px] sm:text-[13px] leading-relaxed text-[#D2E4F0] line-clamp-3 md:line-clamp-none">
+              <p className={`break-words text-[11.5px] sm:text-[13px] leading-snug sm:leading-relaxed text-[#D2E4F0] ${mobileExpanded ? 'line-clamp-none' : 'line-clamp-2'} md:line-clamp-none`}>
                 {activeProject
                   ? activeProject.description
                   : isGerman
@@ -247,8 +285,8 @@ export const ProjectShowcaseSlider: React.FC<ProjectShowcaseSliderProps> = ({
                 </div>
               )}
 
-              {/* Metrics Telemetry Sub-Box (Single Clean Horizontal Line) */}
-              <div className="flex min-w-0 items-center gap-2 rounded-lg border border-[#00E5FF]/26 bg-[#030e17]/90 px-2.5 sm:px-3 py-2 font-mono-hud text-[8.5px] sm:text-[9.5px] tracking-[0.02em] sm:tracking-[0.03em] text-[#7FEFFF] overflow-hidden">
+              {/* Metrics Telemetry Sub-Box (shown on desktop or when mobile bottom sheet expanded) */}
+              <div className={`${mobileExpanded ? 'flex' : 'hidden'} md:flex min-w-0 items-center gap-2 rounded-lg border border-[#00E5FF]/26 bg-[#030e17]/90 px-2.5 sm:px-3 py-2 font-mono-hud text-[8.5px] sm:text-[9.5px] tracking-[0.02em] sm:tracking-[0.03em] text-[#7FEFFF] overflow-hidden`}>
                 <Cpu className="h-3.5 w-3.5 shrink-0 text-[#00FFFF]" />
                 <p className="min-w-0 flex-1 whitespace-nowrap overflow-hidden text-ellipsis leading-none">
                   <span className="font-semibold text-[#C8FBFF]">TELEMETRY // </span>
@@ -307,9 +345,9 @@ export const ProjectShowcaseSlider: React.FC<ProjectShowcaseSliderProps> = ({
 
       {/* ===================================================================== */}
       {/* 2. HORIZONTAL SERVER NODE PAGER `< N01  N02  N03  N04  N05 >`         */}
-      {/*    Floating neatly right above the bottom chapter icon dock.          */}
+      {/*    Desktop-only (mobile merges N01..N05 cleanly into card header).    */}
       {/* ===================================================================== */}
-      <div className="pointer-events-none fixed left-1/2 -translate-x-1/2 bottom-[max(68px,calc(env(safe-area-inset-bottom)+60px))] sm:bottom-[76px] z-30 flex items-center justify-center px-3">
+      <div className="pointer-events-none fixed left-1/2 -translate-x-1/2 bottom-[76px] z-30 hidden md:flex items-center justify-center px-3">
         <nav
           aria-label="GPU server node selector"
           className="pointer-events-auto inline-flex items-center gap-0.5 sm:gap-1 rounded-full border border-[#00E5FF]/32 bg-[#04111c]/90 px-1.5 py-1 shadow-[0_12px_32px_rgba(0,0,0,0.85),0_0_20px_rgba(0,229,255,0.14)]"

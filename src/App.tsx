@@ -14,6 +14,7 @@ import {
   Layers,
   Network,
   Radio,
+  Rotate3d,
   SlidersHorizontal,
   Sparkles,
   Volume2,
@@ -29,6 +30,7 @@ import { PWAInstallButton } from './components/PWAInstallButton';
 import { QuantumBootLoader } from './components/QuantumBootLoader';
 import { DETAILED_CHAMBERS } from './data/portfolioSections';
 import { getLocalizedResume, LocaleCode } from './data/resume';
+import { useGyroscope } from './hooks/useGyroscope';
 import { PedestalMode } from './three/detailedChambers';
 import { ObsidianCyanScene } from './three/ObsidianCyanScene';
 import { ambientAudio } from './utils/ambientAudio';
@@ -113,10 +115,12 @@ export default function App() {
   const [activeChamberIdx, setActiveChamberIdx] = useState(0);
   const [warpIntensity, setWarpIntensity] = useState(0);
   const [teleportFlash, setTeleportFlash] = useState(0);
+  const [blackoutFlash, setBlackoutFlash] = useState(0);
   const [isOrbiting, setIsOrbiting] = useState(false);
   const [pedestalMode, setPedestalMode] = useState<PedestalMode>('email');
   const [cameraResetNonce, setCameraResetNonce] = useState(0);
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const gyro = useGyroscope();
   const [hudHidden, setHudHidden] = useState(false);
   const [utilsOpen, setUtilsOpen] = useState(false);
   const [liteMode, setLiteMode] = useState<boolean>(() => {
@@ -155,6 +159,11 @@ export default function App() {
   const [activeProjectIdx, setActiveProjectIdx] = useState(0);
   const [activeArticleIdx, setActiveArticleIdx] = useState(0);
   const [readingArticleIdx, setReadingArticleIdx] = useState<number | null>(null);
+  const [skillPulseNonce, setSkillPulseNonce] = useState(0);
+  const [activeExperienceRole, setActiveExperienceRole] = useState<number | null>(null);
+  const [hoveredExperienceRole, setHoveredExperienceRole] = useState<number | null>(null);
+  const [copyRippleNonce, setCopyRippleNonce] = useState(0);
+  const [envelopeLaunchNonce, setEnvelopeLaunchNonce] = useState(0);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -269,13 +278,14 @@ export default function App() {
   }, []);
 
   const handleTelemetryUpdate = useCallback(
-    (chamberIdx: number, warp: number, teleport: number, orbiting: boolean) => {
+    (chamberIdx: number, warp: number, teleport: number, orbiting: boolean, blackout = 0) => {
       setActiveChamberIdx((prev) => {
         if (prev !== chamberIdx) ambientAudio.playPulse();
         return chamberIdx;
       });
       setWarpIntensity(warp);
       setTeleportFlash(teleport);
+      setBlackoutFlash(blackout);
       setIsOrbiting(orbiting);
     },
     []
@@ -317,6 +327,71 @@ export default function App() {
     },
     [cancelJumpAnimation]
   );
+
+  // Smooth ~1.2s eased fly-back to CH.01 top (instant when prefers-reduced-motion is active)
+  const handleReturnToTop = useCallback(() => {
+    ambientAudio.playPulse();
+    cancelJumpAnimation();
+    setMobileLookMode(false);
+    setLookHintHighlighted(false);
+    setShowSwipeNotif(false);
+    setCameraResetNonce((n) => n + 1);
+
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return;
+    }
+    const startY = window.scrollY;
+    if (startY <= 2) return;
+    const durationMs = 1200;
+    const startTime = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - startTime) / durationMs);
+      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      window.scrollTo({ top: startY * (1 - eased), behavior: 'auto' });
+      if (t < 1) {
+        jumpAnimRef.current = requestAnimationFrame(step);
+      } else {
+        jumpAnimRef.current = null;
+      }
+    };
+    jumpAnimRef.current = requestAnimationFrame(step);
+  }, [cancelJumpAnimation]);
+
+  // Accessible keyboard chapter stepping (ArrowUp/ArrowDown, PageUp/PageDown)
+  useEffect(() => {
+    const onChapterKey = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (cvModalOpen || readingArticleIdx !== null) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable ||
+          target.getAttribute('role') === 'slider')
+      ) {
+        return;
+      }
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+        const nextIdx = Math.min(DETAILED_CHAMBERS.length - 1, activeChamberIdx + 1);
+        if (nextIdx !== activeChamberIdx) {
+          e.preventDefault();
+          handleJumpChamber(nextIdx);
+        }
+      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+        const prevIdx = Math.max(0, activeChamberIdx - 1);
+        if (prevIdx !== activeChamberIdx) {
+          e.preventDefault();
+          handleJumpChamber(prevIdx);
+        }
+      }
+    };
+    window.addEventListener('keydown', onChapterKey);
+    return () => window.removeEventListener('keydown', onChapterKey);
+  }, [activeChamberIdx, cvModalOpen, handleJumpChamber, readingArticleIdx]);
 
   // Detect horizontal touch swipe attempts on mobile to illuminate Look-Around button & explain scroll vs 3D look
   useEffect(() => {
@@ -511,14 +586,32 @@ export default function App() {
         cameraResetNonce={cameraResetNonce}
         activeProjectIdx={activeProjectIdx}
         activeArticleIdx={activeArticleIdx}
+        skillPulseNonce={skillPulseNonce}
+        activeExperienceRole={hoveredExperienceRole ?? activeExperienceRole}
+        copyRippleNonce={copyRippleNonce}
+        envelopeLaunchNonce={envelopeLaunchNonce}
         mobileLookMode={mobileLookMode}
         liteMode={liteMode}
+        gyroOffsetRef={gyro.offsetRef}
         onSelectArticle={handleSelectArticle}
         onOpenArticle={handleOpenArticleReader}
         onSelectProject={handleSelectProject}
         onLoadProgress={handleLoadProgress}
         onTelemetryUpdate={handleTelemetryUpdate}
       />
+
+      {/* Sleek Mobile-Only 2px Glowing Cyan Top Progress Hairline */}
+      {!hudHidden && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed top-0 inset-x-0 z-50 h-[2px] bg-[#00FFFF]/15 md:hidden"
+        >
+          <div
+            className="h-full bg-[#00FFFF] shadow-[0_0_10px_#00FFFF]"
+            style={{ width: `${Math.min(100, Math.max(0, scrollProgress * 100)).toFixed(2)}%` }}
+          />
+        </div>
+      )}
 
       {/* Subtle Obsidian-Teal Warp Edge Veil */}
       <div
@@ -536,6 +629,13 @@ export default function App() {
           background:
             'radial-gradient(circle at center, rgba(14, 118, 138, 0.56) 0%, rgba(6, 26, 38, 0.84) 55%, rgba(4, 8, 14, 0.95) 100%)',
         }}
+      />
+
+      {/* Pure Black Event-Horizon Dive Veil (T3 -> T4 black hole swallow & fade-up into CH.04) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-40 bg-[#000000]"
+        style={{ opacity: blackoutFlash }}
       />
 
       {/* Minimal Edge HUD Overlay */}
@@ -631,6 +731,42 @@ export default function App() {
                     </button>
                   </div>
 
+                  {gyro.supported && !liteMode && (
+                    <div className="flex items-center justify-between gap-2 md:hidden">
+                      <span className="font-mono-hud text-[9.5px] tracking-[0.16em] text-[#9BB0C2]">
+                        {locale === 'de' ? 'GYRO' : 'GYRO'}
+                      </span>
+                      <button
+                        type="button"
+                        aria-pressed={gyro.enabled}
+                        onClick={() => {
+                          ambientAudio.playPulse();
+                          void gyro.toggle();
+                        }}
+                        className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 py-1 font-mono-hud text-[9.5px] tracking-wider transition-colors cursor-pointer whitespace-nowrap ${
+                          gyro.enabled
+                            ? 'border-[#00FFFF]/80 bg-[#082c38] text-[#E6FFFF] shadow-[0_0_12px_rgba(0,255,255,0.28)]'
+                            : 'border-white/15 bg-[#0C1620] text-[#CBD9E5] hover:border-[#00FFFF]/60'
+                        }`}
+                      >
+                        <Rotate3d className="h-3.5 w-3.5 text-[#00FFFF]" />
+                        <span>
+                          {gyro.permissionState === 'denied'
+                            ? locale === 'de'
+                              ? 'BLOCKIERT'
+                              : 'BLOCKED'
+                            : gyro.enabled
+                              ? locale === 'de'
+                                ? 'AN'
+                                : 'ACTIVE'
+                              : locale === 'de'
+                                ? 'AUS'
+                                : 'OFF'}
+                        </span>
+                      </button>
+                    </div>
+                  )}
+
                   {isOrbiting && !mobileLookMode && !liteMode && (
                     <button
                       type="button"
@@ -650,35 +786,57 @@ export default function App() {
                 </div>
               )}
 
-              {/* Mobile-Only 3D Look-Around vs Vertical Scroll Switch */}
+              {/* Mobile-Only 3D Look-Around & GYRO Controls */}
               {!liteMode && (
-                <div className="relative flex flex-col items-end md:hidden">
-                  <button
-                    type="button"
-                    aria-pressed={mobileLookMode}
-                    onClick={handleToggleMobileLook}
-                    className={`pointer-events-auto inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 py-1 font-mono-hud text-[9.5px] font-medium tracking-[0.16em] transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00FFFF] ${
-                      mobileLookMode
-                        ? 'bg-gradient-to-b from-[#3BFFFF] via-[#00E4F2] to-[#00A8BD] text-[#04131B] shadow-[0_0_18px_rgba(0,255,255,0.65),inset_2px_2px_4px_rgba(0,48,60,0.35),inset_-2px_-2px_4px_rgba(255,255,255,0.55)]'
-                        : lookHintHighlighted
-                          ? 'border border-[#00FFFF] bg-[#06242E] text-[#00FFFF] shadow-[0_0_22px_rgba(0,255,255,0.8)] animate-pulse'
-                          : 'border border-white/14 bg-[#0D1218]/92 text-[#A8BCC9] shadow-[6px_8px_18px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-[#00FFFF]/60 hover:text-[#E6FFFF]'
-                    }`}
-                  >
-                    <Compass
-                      className={`w-3.5 h-3.5 ${mobileLookMode ? 'text-[#04131B]' : 'text-[#00FFFF]'}`}
-                      strokeWidth={2.2}
-                    />
-                    <span>
-                      {mobileLookMode
-                        ? locale === 'de'
-                          ? 'UMSCHAU AN'
-                          : 'LOOK ON'
-                        : locale === 'de'
-                          ? 'UMSCHAU'
-                          : 'LOOK 3D'}
-                    </span>
-                  </button>
+                <div className="relative flex flex-col items-end gap-1.5 md:hidden">
+                  <div className="flex items-center gap-1.5">
+                    {gyro.supported && (
+                      <button
+                        type="button"
+                        aria-pressed={gyro.enabled}
+                        aria-label={gyro.enabled ? 'Disable gyroscope parallax' : 'Enable gyroscope parallax'}
+                        onClick={() => {
+                          ambientAudio.playPulse();
+                          void gyro.toggle();
+                        }}
+                        className={`pointer-events-auto inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-2.5 py-1 font-mono-hud text-[9.5px] font-medium tracking-[0.14em] transition-all duration-200 cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#00FFFF] ${
+                          gyro.enabled
+                            ? 'border border-[#00FFFF]/85 bg-[#072632]/95 text-[#D8FFFF] shadow-[0_0_14px_rgba(0,255,255,0.32)]'
+                            : 'border border-white/14 bg-[#0D1218]/92 text-[#A8BCC9] hover:border-[#00FFFF]/60'
+                        }`}
+                      >
+                        <Rotate3d className="w-3.5 h-3.5 text-[#00FFFF]" />
+                        <span>{gyro.enabled ? 'GYRO' : 'GYRO OFF'}</span>
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      aria-pressed={mobileLookMode}
+                      onClick={handleToggleMobileLook}
+                      className={`pointer-events-auto inline-flex min-h-[34px] items-center gap-1.5 rounded-full px-3 py-1 font-mono-hud text-[9.5px] font-medium tracking-[0.16em] transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00FFFF] ${
+                        mobileLookMode
+                          ? 'bg-gradient-to-b from-[#3BFFFF] via-[#00E4F2] to-[#00A8BD] text-[#04131B] shadow-[0_0_18px_rgba(0,255,255,0.65),inset_2px_2px_4px_rgba(0,48,60,0.35),inset_-2px_-2px_4px_rgba(255,255,255,0.55)]'
+                          : lookHintHighlighted
+                            ? 'border border-[#00FFFF] bg-[#06242E] text-[#00FFFF] shadow-[0_0_22px_rgba(0,255,255,0.8)] animate-pulse'
+                            : 'border border-white/14 bg-[#0D1218]/92 text-[#A8BCC9] shadow-[6px_8px_18px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-[#00FFFF]/60 hover:text-[#E6FFFF]'
+                      }`}
+                    >
+                      <Compass
+                        className={`w-3.5 h-3.5 ${mobileLookMode ? 'text-[#04131B]' : 'text-[#00FFFF]'}`}
+                        strokeWidth={2.2}
+                      />
+                      <span>
+                        {mobileLookMode
+                          ? locale === 'de'
+                            ? 'UMSCHAU AN'
+                            : 'LOOK ON'
+                          : locale === 'de'
+                            ? 'UMSCHAU'
+                            : 'LOOK 3D'}
+                      </span>
+                    </button>
+                  </div>
 
                   {/* Horizontal-Swipe Guidance Notification Pointing Up at the Lit-Up Look Button */}
                   {showSwipeNotif && !mobileLookMode && (
@@ -763,7 +921,7 @@ export default function App() {
           {genesisCvOpacity > 0.02 && !mobileLookMode && (
             <div
               style={{ opacity: genesisCvOpacity }}
-              className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-[max(76px,calc(env(safe-area-inset-bottom)+68px))] sm:bottom-[84px] flex flex-col items-center justify-center gap-2.5 sm:gap-3 px-3 text-center"
+              className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-[max(104px,calc(env(safe-area-inset-bottom)+94px))] sm:bottom-[110px] flex flex-col items-center justify-center gap-2.5 sm:gap-3 px-3 text-center"
             >
               <div className="pointer-events-auto space-y-1 drop-shadow-[0_2px_14px_rgba(0,0,0,0.92)]">
                 <h1 className="font-display-hud text-[19px] sm:text-[23px] font-semibold tracking-tight text-[#FFFFFF] leading-tight whitespace-nowrap">
@@ -857,9 +1015,9 @@ export default function App() {
         </div>
       )}
 
-      {/* Full-Height Right-Edge Vertical Progress Scrubber (clears Top HUD & Bottom Dock + Safe Areas) */}
+      {/* Full-Height Right-Edge Vertical Progress Scrubber (Desktop only; mobile uses sleek 2px top cyan hairline) */}
       {!hudHidden && (
-        <div className="fixed right-1.5 sm:right-4 top-[max(92px,calc(env(safe-area-inset-top)+84px))] sm:top-[88px] bottom-[max(72px,calc(env(safe-area-inset-bottom)+64px))] sm:bottom-16 z-30 flex items-center select-none">
+        <div className="hidden md:flex fixed right-4 top-[88px] bottom-16 z-30 items-center select-none">
           <div
             ref={railRef}
             role="slider"
@@ -945,6 +1103,22 @@ export default function App() {
         activeArticleIdx={activeArticleIdx}
         onSelectArticle={handleSelectArticle}
         onReadArticle={handleOpenArticleReader}
+        onSkillTagHover={() => setSkillPulseNonce((n) => n + 1)}
+        activeRoleIdx={hoveredExperienceRole ?? activeExperienceRole}
+        onSelectRole={(idx) => {
+          ambientAudio.playPulse();
+          setActiveExperienceRole(idx);
+        }}
+        onHoverRole={setHoveredExperienceRole}
+        onCopyAddress={() => {
+          ambientAudio.playPulse();
+          setCopyRippleNonce((n) => n + 1);
+        }}
+        onEnvelopeLaunch={() => {
+          ambientAudio.playPulse();
+          setEnvelopeLaunchNonce((n) => n + 1);
+        }}
+        onReturnToTop={handleReturnToTop}
       />
 
       {/* CH.04 // Project Showcase Interactive GPU Server Corridor */}

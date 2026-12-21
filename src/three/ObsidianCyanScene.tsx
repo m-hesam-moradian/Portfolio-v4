@@ -39,8 +39,13 @@ interface ObsidianCyanSceneProps {
   cameraResetNonce: number;
   activeProjectIdx: number;
   activeArticleIdx: number;
+  skillPulseNonce?: number;
+  activeExperienceRole?: number | null;
+  copyRippleNonce?: number;
+  envelopeLaunchNonce?: number;
   mobileLookMode?: boolean;
   liteMode?: boolean;
+  gyroOffsetRef?: React.MutableRefObject<{ x: number; y: number }>;
   onSelectArticle?: (idx: number) => void;
   onOpenArticle?: (idx: number) => void;
   onSelectProject?: (idx: number) => void;
@@ -49,7 +54,8 @@ interface ObsidianCyanSceneProps {
     chamberIdx: number,
     warpFlash: number,
     teleportFlash: number,
-    isOrbiting: boolean
+    isOrbiting: boolean,
+    blackoutFlash?: number
   ) => void;
 }
 
@@ -104,6 +110,7 @@ function sampleDetailedFlight(
   chamberStage: ChamberStage;
   warpIntensity: number;
   teleportFlash: number;
+  blackoutFlash: number;
   portalFlyProgress: number;
   researchDiveProgress: number;
   researchEnterProgress: number;
@@ -141,32 +148,44 @@ function sampleDetailedFlight(
   const pauseOut = THREE.MathUtils.smoothstep(p, 0.195, 0.218);
   const neuralPauseFactor = pauseIn * (1 - pauseOut);
 
-  // Soft portal crossfade 1: Last Neuron nucleus -> CH.03 Iris (center 0.300)
+  // T2->T3: Soft radial cyan glow drift from central neural node onto elevated black hole accretion disk (center 0.300)
   let neuronTeleportFlash = 0;
-  if (p >= 0.28 && p <= 0.32) {
+  if (p >= 0.272 && p <= 0.332) {
     neuronTeleportFlash =
       (p < 0.3
-        ? THREE.MathUtils.smoothstep(p, 0.28, 0.3)
-        : 1 - THREE.MathUtils.smoothstep(p, 0.3, 0.32)) * 0.42;
+        ? THREE.MathUtils.smoothstep(p, 0.272, 0.3)
+        : 1 - THREE.MathUtils.smoothstep(p, 0.3, 0.332)) * 0.68;
   }
 
-  // Smooth cyan horizon crossfade bridging CH.03 Event Horizon -> CH.04 corridor floor (center 0.500)
-  let irisTeleportFlash = 0;
-  if (p >= 0.478 && p <= 0.522) {
-    irisTeleportFlash =
-      (p < 0.5
-        ? THREE.MathUtils.smoothstep(p, 0.478, 0.5)
-        : 1 - THREE.MathUtils.smoothstep(p, 0.5, 0.522)) * 0.44;
+  // T3->T4: Pure BLACK event-horizon dive with brief complete-black beat (0.486..0.508), then smooth fade-up into CH.04
+  let blackoutFlash = 0;
+  if (p >= 0.454 && p <= 0.548) {
+    if (p < 0.486) {
+      blackoutFlash = Math.pow(THREE.MathUtils.smoothstep(p, 0.454, 0.486), 1.15);
+    } else if (p <= 0.508) {
+      blackoutFlash = 1.0;
+    } else {
+      blackoutFlash = 1 - THREE.MathUtils.smoothstep(p, 0.508, 0.548);
+    }
   }
-  // Subtle cyan subatomic scale-shift pulse crossing CH.04 core -> CH.05 atom field (center 0.675)
+
+  // T4->T5: Calm dark-teal warp crossfade curving downward from CH.04 corridor into CH.05 wave floor (center 0.675)
   let researchSubatomicFlash = 0;
-  if (p >= 0.658 && p <= 0.692) {
+  if (p >= 0.652 && p <= 0.698) {
     researchSubatomicFlash =
       p < 0.675
-        ? THREE.MathUtils.smoothstep(p, 0.658, 0.675) * 0.3
-        : (1 - THREE.MathUtils.smoothstep(p, 0.675, 0.692)) * 0.3;
+        ? THREE.MathUtils.smoothstep(p, 0.652, 0.675) * 0.54
+        : (1 - THREE.MathUtils.smoothstep(p, 0.675, 0.698)) * 0.54;
   }
-  const researchTeleportFlash = 0;
+
+  // T5->T6: Soft overlapping dissolve as CH.05 rings flatten downward into CH.06 uplink disk (center 0.845)
+  let researchTeleportFlash = 0;
+  if (p >= 0.822 && p <= 0.868) {
+    researchTeleportFlash =
+      p < 0.845
+        ? THREE.MathUtils.smoothstep(p, 0.822, 0.845) * 0.34
+        : (1 - THREE.MathUtils.smoothstep(p, 0.845, 0.868)) * 0.34;
+  }
 
   // Soft eclipse crossfade 4: CH.06 Overhead Halo -> Stage 1 Sky Return (center 0.970)
   let skyTeleportFlash = 0;
@@ -174,7 +193,7 @@ function sampleDetailedFlight(
     skyTeleportFlash =
       (p < 0.97
         ? THREE.MathUtils.smoothstep(p, 0.954, 0.97)
-        : 1 - THREE.MathUtils.smoothstep(p, 0.97, 0.986)) * 0.38;
+        : 1 - THREE.MathUtils.smoothstep(p, 0.97, 0.986)) * 0.42;
   }
 
   // Segment 1: CH.01 Genesis Blocks (0.00) -> Explode & enter inside Chosen Block (0.095)
@@ -183,10 +202,10 @@ function sampleDetailedFlight(
     const eased = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
 
     if (isMobileLayout) {
-      _vA.set(-12.8, 2.35, 10.4);
-      _vB.set(0.0, 1.72, 1.12);
-      _vC.set(0.0, 1.55, 0.0);
-      _vD.set(0.0, 1.48, 0.0);
+      _vA.set(-15.2, 2.75, 12.6);
+      _vB.set(0.0, 1.74, 1.28);
+      _vC.set(0.0, 0.92, 0.0);
+      _vD.set(0.0, 1.26, 0.0);
     } else {
       _vA.set(...DETAILED_CHAMBERS[0].camPos);
       _vB.set(...DETAILED_CHAMBERS[1].camPos);
@@ -203,6 +222,7 @@ function sampleDetailedFlight(
       chamberStage: 'summit',
       warpIntensity,
       teleportFlash: 0,
+      blackoutFlash: 0,
       portalFlyProgress: 0,
       researchDiveProgress: 0,
       researchEnterProgress: 1,
@@ -222,10 +242,10 @@ function sampleDetailedFlight(
     const u = (p - 0.095) / 0.045;
     const eased = u * u * (3 - 2 * u);
     if (isMobileLayout) {
-      _vA.set(0.0, 1.72, 1.12);
-      _vB.set(0.0, 1.7, 0.99);
-      _vC.set(0.0, 1.48, 0.0);
-      _vD.set(0.0, 1.44, 0.0);
+      _vA.set(0.0, 1.74, 1.28);
+      _vB.set(0.0, 1.72, 1.18);
+      _vC.set(0.0, 1.26, 0.0);
+      _vD.set(0.0, 1.24, 0.0);
       outPos.lerpVectors(_vA, _vB, eased);
       outTarget.lerpVectors(_vC, _vD, eased);
     } else {
@@ -240,6 +260,7 @@ function sampleDetailedFlight(
       chamberStage: 'summit',
       warpIntensity: 0,
       teleportFlash: 0,
+      blackoutFlash: 0,
       portalFlyProgress: 0,
       researchDiveProgress: 0,
       researchEnterProgress: 1,
@@ -259,10 +280,10 @@ function sampleDetailedFlight(
     const u = (p - 0.14) / 0.075;
     const orbitIn = THREE.MathUtils.smoothstep(u, 0.0, 0.24);
     if (isMobileLayout) {
-      _vA.set(0.0, 1.7, 0.99);
-      _vB.set(0.0, 1.67, 0.95);
-      _vC.set(0.0, 1.44, 0.0);
-      _vD.set(0.0, 1.39, 0.0);
+      _vA.set(0.0, 1.72, 1.18);
+      _vB.set(0.0, 1.7, 1.14);
+      _vC.set(0.0, 1.24, 0.0);
+      _vD.set(0.0, 1.2, 0.0);
     } else {
       _vA.set(0, 1.76, 0.45);
       _vB.set(-0.19, 1.8, 0.3);
@@ -277,6 +298,7 @@ function sampleDetailedFlight(
       chamberStage: 'summit',
       warpIntensity: 0,
       teleportFlash: 0,
+      blackoutFlash: 0,
       portalFlyProgress: 0,
       researchDiveProgress: 0,
       researchEnterProgress: 1,
@@ -300,7 +322,7 @@ function sampleDetailedFlight(
 
     if (isMobileLayout && u < 0.32) {
       const mobileEntryBlend = THREE.MathUtils.smoothstep(u, 0.0, 0.32);
-      _vA.set(0.0, 1.67, 0.95);
+      _vA.set(0.0, 1.7, 1.14);
       outPos.lerpVectors(_vA, outPos, mobileEntryBlend);
     }
 
@@ -315,7 +337,7 @@ function sampleDetailedFlight(
 
     const lookPan = THREE.MathUtils.smoothstep(u, 0.0, 0.26);
     if (isMobileLayout) {
-      _vC.set(0.0, 1.39, 0.0);
+      _vC.set(0.0, 1.2, 0.0);
     } else {
       _vC.set(0.14, 1.74, 0.04);
     }
@@ -327,6 +349,7 @@ function sampleDetailedFlight(
       chamberStage: 'summit',
       warpIntensity: 0,
       teleportFlash: neuronTeleportFlash,
+      blackoutFlash: 0,
       portalFlyProgress: 0,
       researchDiveProgress: 0,
       researchEnterProgress: 1,
@@ -341,19 +364,19 @@ function sampleDetailedFlight(
     };
   }
 
-  // Segment 3A: Emerge & glide smoothly onto CH.03 Iris Reactor (0.300 -> 0.375)
+  // Segment 3A: Emerge & glide smoothly onto elevated CH.03 Iris Reactor (0.300 -> 0.375)
   if (p <= DETAILED_CHAMBERS[2].scrollAt) {
     const u = (p - 0.3) / (DETAILED_CHAMBERS[2].scrollAt - 0.3);
-    const eased = 1 - Math.pow(1 - u, 2.6);
+    const eased = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
     if (isMobileLayout) {
-      _vA.set(0.0, -19.0, 5.8);
-      _vB.set(0.0, -20.2, 4.9);
-      _vC.set(0.0, -28.2, -12.0);
-      _vD.set(0.0, -29.2, -12.0);
+      _vA.set(0.0, -16.8, 8.8);
+      _vB.set(0.0, -17.3, 7.6);
+      _vC.set(0.0, -25.2, -12.0);
+      _vD.set(0.0, -27.2, -12.0);
     } else {
-      _vA.set(-4.2, -17.9, 1.4);
+      _vA.set(-4.5, -16.8, 2.2);
       _vB.set(...DETAILED_CHAMBERS[2].camPos);
-      _vC.set(-4.0, -24.0, -12.0);
+      _vC.set(-3.9, -24.0, -12.0);
       _vD.set(...DETAILED_CHAMBERS[2].camTarget);
     }
     outPos.lerpVectors(_vA, _vB, eased);
@@ -364,6 +387,7 @@ function sampleDetailedFlight(
       chamberStage: 'iris',
       warpIntensity: 0,
       teleportFlash: neuronTeleportFlash,
+      blackoutFlash: 0,
       portalFlyProgress: 0,
       researchDiveProgress: 0,
       researchEnterProgress: 1,
@@ -378,22 +402,22 @@ function sampleDetailedFlight(
     };
   }
 
-  // Segment 3B: Hold framing CH.03 Reactor while Experience card displays (0.375 -> 0.435)
+  // Segment 3B: Hold elevated cinematic CH.03 viewpoint while Experience card displays (0.375 -> 0.435)
   if (p < 0.435) {
     const t = (p - 0.375) / (0.435 - 0.375);
     const eased = t * t * (3 - 2 * t);
     portalFlyProgress = eased * 0.08;
 
     if (isMobileLayout) {
-      _vA.set(0.0, -20.2, 4.9);
-      _vB.set(0.0, -20.4, 4.2);
-      _vC.set(0.0, -29.2, -12.0);
-      _vD.set(0.0, -28.9, -12.0);
+      _vA.set(0.0, -17.3, 7.6);
+      _vB.set(0.0, -17.6, 7.0);
+      _vC.set(0.0, -27.2, -12.0);
+      _vD.set(0.0, -26.9, -12.0);
     } else {
       _vA.set(...DETAILED_CHAMBERS[2].camPos);
-      _vB.set(-4.05, -21.6, -0.9);
+      _vB.set(-4.15, -19.1, -0.35);
       _vC.set(...DETAILED_CHAMBERS[2].camTarget);
-      _vD.set(-3.85, -24.0, -12.0);
+      _vD.set(-3.8, -24.0, -12.0);
     }
     outPos.lerpVectors(_vA, _vB, eased);
     outTarget.lerpVectors(_vC, _vD, eased);
@@ -403,6 +427,7 @@ function sampleDetailedFlight(
       chamberStage: 'iris',
       warpIntensity: 0,
       teleportFlash: 0,
+      blackoutFlash,
       portalFlyProgress,
       researchDiveProgress: 0,
       researchEnterProgress: 1,
@@ -417,34 +442,30 @@ function sampleDetailedFlight(
     };
   }
 
-  // Segment 3C: Camera circles smoothly around the CH.03 black hole while spiraling closer into it (0.435 -> 0.500)
-  // while the black hole itself stays calm and orbiting skills get pulled inward
+  // Segment 3C: Deliberate orbit-then-dive straight into the pure black event horizon (0.435 -> 0.500)
   if (p < 0.5) {
     const t = (p - 0.435) / (0.5 - 0.435);
     const eased = t * t * (3 - 2 * t);
     portalFlyProgress = 0.08 + eased * 0.92;
 
     if (isMobileLayout) {
-      _vA.set(0.0, -20.4, 4.2);
-      _vC.set(0.0, -28.9, -12.0);
+      _vA.set(0.0, -17.6, 7.0);
+      _vC.set(0.0, -26.9, -12.0);
     } else {
-      _vA.set(-4.05, -21.6, -0.9);
-      _vC.set(-3.85, -24.0, -12.0);
+      _vA.set(-4.15, -19.1, -0.35);
+      _vC.set(-3.8, -24.0, -12.0);
     }
 
-    // Compute exact cylindrical coordinates around coreWorld at Segment 3C start so there is zero jump
     const startDx = _vA.x - coreWorld.x;
     const startDz = _vA.z - coreWorld.z;
     const startRadius = Math.hypot(startDx, startDz);
     const startAngle = Math.atan2(startDx, startDz);
     const startDy = _vA.y - coreWorld.y;
 
-    // Graceful ~205° orbit around the black hole while spiraling smoothly inward toward the photon ring
-    const orbitAngle = startAngle + eased * Math.PI * 1.14;
-    const endRadius = isMobileLayout ? 2.15 : 1.55;
-    const radius = THREE.MathUtils.lerp(startRadius, endRadius, Math.pow(eased, 1.08));
-    const endDy = isMobileLayout ? 0.35 : 0.2;
-    const curDy = THREE.MathUtils.lerp(startDy, endDy, eased) + Math.sin(eased * Math.PI) * 0.45;
+    // Gentle orbital curve then deliberate plunge straight into the dark singularity center
+    const orbitAngle = startAngle + THREE.MathUtils.smoothstep(t, 0.0, 0.72) * Math.PI * 0.85;
+    const radius = THREE.MathUtils.lerp(startRadius, 0.15, Math.pow(eased, 1.35));
+    const curDy = THREE.MathUtils.lerp(startDy, 0.0, Math.pow(eased, 1.25));
 
     outPos.set(
       coreWorld.x + Math.sin(orbitAngle) * radius,
@@ -452,15 +473,15 @@ function sampleDetailedFlight(
       coreWorld.z + Math.cos(orbitAngle) * radius
     );
 
-    const lookBlend = THREE.MathUtils.smoothstep(t, 0.0, 0.42);
+    const lookBlend = THREE.MathUtils.smoothstep(t, 0.0, 0.35);
     outTarget.lerpVectors(_vC, coreWorld, lookBlend);
 
-    const streakCross = THREE.MathUtils.smoothstep(t, 0.52, 1.0);
     return {
       chamberIdx: 2,
       chamberStage: 'iris',
-      warpIntensity: streakCross * 0.34,
-      teleportFlash: irisTeleportFlash,
+      warpIntensity: 0,
+      teleportFlash: 0,
+      blackoutFlash,
       portalFlyProgress,
       researchDiveProgress: 0,
       researchEnterProgress: 1,
@@ -469,7 +490,7 @@ function sampleDetailedFlight(
       neuralPauseFactor: 0,
       enterNeuronProgress: 1,
       horizontalWarp: false,
-      nearPlane: 0.06,
+      nearPlane: 0.05,
       farPlane: 180,
       frontWallFade: 1,
     };
@@ -483,9 +504,9 @@ function sampleDetailedFlight(
     const mezzY = -48 + CORRIDOR_MEZZANINE_Y;
     if (isMobileLayout) {
       _vA.set(0.0, mezzY, 5.2);
-      _vB.set(1.25, eyeY, 0.75);
+      _vB.set(1.05, eyeY + 0.15, 2.35);
       _vC.set(0.0, mezzY + Math.sin(-0.32) * 12.0, 5.2 - Math.cos(-0.32) * 12.0);
-      _vD.set(-1.05, eyeY, -9.0);
+      _vD.set(-0.95, eyeY - 0.72, -8.5);
     } else {
       _vA.set(0.15, mezzY, 4.8);
       _vB.set(1.85, eyeY, 0.25);
@@ -498,8 +519,9 @@ function sampleDetailedFlight(
     return {
       chamberIdx: 3,
       chamberStage: 'projects',
-      warpIntensity: Math.max(0, (1 - THREE.MathUtils.smoothstep(u, 0.0, 0.38)) * 0.34),
-      teleportFlash: irisTeleportFlash,
+      warpIntensity: 0,
+      teleportFlash: 0,
+      blackoutFlash,
       portalFlyProgress: 1,
       researchDiveProgress: 0,
       researchEnterProgress: 1,
@@ -522,10 +544,10 @@ function sampleDetailedFlight(
     const eyeY = -48 + CORRIDOR_EYE_Y;
 
     if (isMobileLayout) {
-      _vA.set(1.25, eyeY, 0.75);
-      _vB.set(1.18, eyeY, 0.25);
-      _vC.set(-1.05, eyeY, -9.0);
-      _vD.set(-1.05, eyeY, -9.6);
+      _vA.set(1.05, eyeY + 0.15, 2.35);
+      _vB.set(0.98, eyeY + 0.12, 1.9);
+      _vC.set(-0.95, eyeY - 0.72, -8.5);
+      _vD.set(-0.95, eyeY - 0.72, -9.1);
     } else {
       _vA.set(1.85, eyeY, 0.25);
       _vB.set(1.78, eyeY, -0.25);
@@ -540,6 +562,7 @@ function sampleDetailedFlight(
       chamberStage: 'projects',
       warpIntensity: 0,
       teleportFlash: 0,
+      blackoutFlash: 0,
       portalFlyProgress: 1,
       researchDiveProgress: stageSlide,
       researchEnterProgress: 1,
@@ -571,8 +594,9 @@ function sampleDetailedFlight(
     return {
       chamberIdx: 3,
       chamberStage: 'projects',
-      warpIntensity: Math.sin(t * Math.PI) * 0.36,
+      warpIntensity: Math.sin(t * Math.PI) * 0.38,
       teleportFlash: researchSubatomicFlash,
+      blackoutFlash: 0,
       portalFlyProgress: 1,
       researchDiveProgress: 0.08 + eased * 0.92,
       researchEnterProgress: 0,
@@ -592,10 +616,10 @@ function sampleDetailedFlight(
     const u = (p - 0.675) / (DETAILED_CHAMBERS[4].scrollAt - 0.675);
     const eased = 1 - Math.pow(1 - u, 2.8);
     if (isMobileLayout) {
-      _vA.set(0.0, -83.85, 8.8);
-      _vB.set(0.0, -83.85, 3.65);
-      _vC.set(0.0, -85.2, -12.0);
-      _vD.set(0.0, -88.15, -12.0);
+      _vA.set(0.0, -83.1, 10.6);
+      _vB.set(0.0, -83.35, 6.2);
+      _vC.set(0.0, -86.2, -12.0);
+      _vD.set(0.0, -88.85, -12.0);
     } else {
       _vA.set(0.0, -85.2, 4.4);
       _vB.set(...DETAILED_CHAMBERS[4].camPos); // [0.0, -85.2, -3.1]
@@ -610,6 +634,7 @@ function sampleDetailedFlight(
       chamberStage: 'research',
       warpIntensity: Math.sin((1 - u) * Math.PI * 0.5) * 0.24,
       teleportFlash: researchSubatomicFlash,
+      blackoutFlash: 0,
       portalFlyProgress: 1,
       researchDiveProgress: 0,
       researchEnterProgress: u,
@@ -631,10 +656,10 @@ function sampleDetailedFlight(
     researchDiveProgress = eased * 0.08;
 
     if (isMobileLayout) {
-      _vA.set(0.0, -83.85, 3.65);
-      _vB.set(0.0, -83.9, 3.35);
-      _vC.set(0.0, -88.15, -12.0);
-      _vD.set(0.0, -88.05, -12.0);
+      _vA.set(0.0, -83.35, 6.2);
+      _vB.set(0.0, -83.4, 5.85);
+      _vC.set(0.0, -88.85, -12.0);
+      _vD.set(0.0, -88.75, -12.0);
     } else {
       _vA.set(...DETAILED_CHAMBERS[4].camPos);
       _vB.set(0.0, -85.25, -3.4);
@@ -649,6 +674,7 @@ function sampleDetailedFlight(
       chamberStage: 'research',
       warpIntensity: 0,
       teleportFlash: 0,
+      blackoutFlash: 0,
       portalFlyProgress: 1,
       researchDiveProgress,
       researchEnterProgress: 1,
@@ -671,9 +697,9 @@ function sampleDetailedFlight(
     researchDiveProgress = 0.08 + eased * 0.92;
 
     if (isMobileLayout) {
-      _vA.set(0.0, -83.9, 3.35);
-      _vMid.set(0.0, -85.0, -5.8);
-      _vC.set(0.0, -88.05, -12.0);
+      _vA.set(0.0, -83.4, 5.85);
+      _vMid.set(0.0, -84.8, -4.6);
+      _vC.set(0.0, -88.75, -12.0);
     } else {
       _vA.set(0.0, -85.25, -3.4);
       _vMid.set(0.0, -85.6, -8.4);
@@ -694,6 +720,7 @@ function sampleDetailedFlight(
       chamberStage: 'research',
       warpIntensity: Math.sin(t * Math.PI) * 0.28,
       teleportFlash: researchTeleportFlash,
+      blackoutFlash: 0,
       portalFlyProgress: 1,
       researchDiveProgress,
       researchEnterProgress: 1,
@@ -714,10 +741,10 @@ function sampleDetailedFlight(
     const eased = 1 - Math.pow(1 - enterT, 2.8);
 
     if (isMobileLayout) {
-      _vA.set(0.0, -109.0, 0.6);
-      _vB.set(0.0, -109.7, 3.8);
-      _vC.set(0.0, -115.6, -12.0);
-      _vD.set(0.0, -116.8, -12.0);
+      _vA.set(0.0, -108.2, 2.2);
+      _vB.set(0.0, -108.6, 6.4);
+      _vC.set(0.0, -116.2, -12.0);
+      _vD.set(0.0, -117.6, -12.0);
     } else {
       _vA.set(1.3, -110.9, -5.6);
       _vB.set(...DETAILED_CHAMBERS[5].camPos); // [2.75, -111.95, -3.5]
@@ -732,6 +759,7 @@ function sampleDetailedFlight(
       chamberStage: 'pedestal',
       warpIntensity: 0,
       teleportFlash: researchTeleportFlash,
+      blackoutFlash: 0,
       portalFlyProgress: 1,
       researchDiveProgress: 1,
       researchEnterProgress: 1,
@@ -753,9 +781,9 @@ function sampleDetailedFlight(
     const inv = 1 - eased;
 
     if (isMobileLayout) {
-      _vA.set(0.0, -110.3, 1.4);
-      _vMid.set(0.0, -110.6, -7.2);
-      _vC.set(0.0, -117.4, -12.0);
+      _vA.set(0.0, -108.6, 6.4);
+      _vMid.set(0.0, -110.2, -6.2);
+      _vC.set(0.0, -117.6, -12.0);
     } else {
       _vA.set(...DETAILED_CHAMBERS[5].camPos);
       _vMid.set(1.2, -111.6, -9.2);
@@ -776,6 +804,7 @@ function sampleDetailedFlight(
       chamberStage: 'pedestal',
       warpIntensity: Math.sin(t * Math.PI) * 0.44,
       teleportFlash: skyTeleportFlash,
+      blackoutFlash: 0,
       portalFlyProgress: 1,
       researchDiveProgress: 1,
       researchEnterProgress: 1,
@@ -796,8 +825,8 @@ function sampleDetailedFlight(
 
   _vA.set(0.0, 22.5, 25.0);
   if (isMobileLayout) {
-    _vB.set(-12.8, 2.35, 10.4);
-    _vD.set(0.0, 1.55, 0.0);
+    _vB.set(-15.2, 2.75, 12.6);
+    _vD.set(0.0, 0.92, 0.0);
   } else {
     _vB.set(...DETAILED_CHAMBERS[0].camPos);
     _vD.set(...DETAILED_CHAMBERS[0].camTarget);
@@ -812,6 +841,7 @@ function sampleDetailedFlight(
     chamberStage: 'summit',
     warpIntensity: Math.sin(THREE.MathUtils.clamp((1 - t) * 0.85, 0, 1) * Math.PI) * 0.22,
     teleportFlash: skyTeleportFlash,
+    blackoutFlash: 0,
     portalFlyProgress: 0,
     researchDiveProgress: 0,
     researchEnterProgress: 1,
@@ -832,8 +862,13 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
   cameraResetNonce,
   activeProjectIdx,
   activeArticleIdx,
+  skillPulseNonce = 0,
+  activeExperienceRole = null,
+  copyRippleNonce = 0,
+  envelopeLaunchNonce = 0,
   mobileLookMode = false,
   liteMode = false,
+  gyroOffsetRef,
   onSelectArticle,
   onOpenArticle,
   onSelectProject,
@@ -847,12 +882,21 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
   const pedestalModeRef = useRef<PedestalMode>(pedestalMode);
   const activeProjectRef = useRef(activeProjectIdx);
   const activeArticleRef = useRef(activeArticleIdx);
+  const skillPulseNonceRef = useRef(skillPulseNonce);
+  const activeExperienceRoleRef = useRef<number | null>(activeExperienceRole);
+  const copyRippleNonceRef = useRef(copyRippleNonce);
+  const envelopeLaunchNonceRef = useRef(envelopeLaunchNonce);
   const mobileLookModeRef = useRef(mobileLookMode);
   const domCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const orbitControlsRef = useRef<OrbitControls | null>(null);
   const userOrbitingRef = useRef(false);
   const orbitScrollAnchorRef = useRef(scrollProgress);
   const isMobileRef = useRef(typeof window !== 'undefined' ? window.innerWidth < 768 : false);
+  const isPortraitRef = useRef(
+    typeof window !== 'undefined'
+      ? window.innerWidth / Math.max(1, window.innerHeight) < 0.85
+      : false
+  );
   const telemetryCbRef = useRef(onTelemetryUpdate);
   const selectArticleCbRef = useRef(onSelectArticle);
   const openArticleCbRef = useRef(onOpenArticle);
@@ -874,6 +918,22 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
   useEffect(() => {
     activeArticleRef.current = activeArticleIdx;
   }, [activeArticleIdx]);
+
+  useEffect(() => {
+    skillPulseNonceRef.current = skillPulseNonce;
+  }, [skillPulseNonce]);
+
+  useEffect(() => {
+    activeExperienceRoleRef.current = activeExperienceRole;
+  }, [activeExperienceRole]);
+
+  useEffect(() => {
+    copyRippleNonceRef.current = copyRippleNonce;
+  }, [copyRippleNonce]);
+
+  useEffect(() => {
+    envelopeLaunchNonceRef.current = envelopeLaunchNonce;
+  }, [envelopeLaunchNonce]);
 
   useEffect(() => {
     selectArticleCbRef.current = onSelectArticle;
@@ -979,10 +1039,11 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
     let lastW = width;
     let lastH = height;
     isMobileRef.current = width < 768;
+    isPortraitRef.current = width / Math.max(1, height) < 0.85;
 
     renderer.setSize(width, height);
     renderer.setPixelRatio(
-      isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, mobileLowDetail || width < 768 ? 1.75 : 1.5)
+      isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5)
     );
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1525,13 +1586,12 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
       lastH = h;
       const aspect = w / Math.max(1, h);
       isMobileRef.current = w < 768;
+      isPortraitRef.current = aspect < 0.85;
       controls.rotateSpeed = isMobileRef.current ? 0.55 : 0.65;
       camera.aspect = aspect;
       camera.fov = getResponsiveFov(aspect);
       camera.updateProjectionMatrix();
-      const pr = isSoftwareGl
-        ? 1
-        : Math.min(window.devicePixelRatio || 1, mobileLowDetail || w < 768 ? 1.75 : 1.5);
+      const pr = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
       renderer.setSize(w, h);
       renderer.setPixelRatio(pr);
       if (corridorComposer) {
@@ -1571,6 +1631,7 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
     let lastChamberIdx = -1;
     let lastWarp = -1;
     let lastTeleportFlash = -1;
+    let lastBlackoutFlash = -1;
     let lastOrbit = false;
     let prevStage: ChamberStage =
       scrollRef.current >= 0.845 && scrollRef.current < 0.97
@@ -1586,6 +1647,8 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
     let smoothCorridorDolly = 0;
     let projectsEntryAnim = 1.0;
     let wasInProjectsEntryOrHold = false;
+    let ch1CounterOrbitAngle = 0;
+    let ch1CounterOrbitRate = 0;
     const clock = new THREE.Clock();
 
     // Selective bloom composer active in CH.04 on GPU devices only (skipped on software WebGL per Three.js guideline)
@@ -1594,7 +1657,7 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
     if (!isSoftwareGl) {
       corridorComposer = new EffectComposer(renderer);
       corridorComposer.setPixelRatio(
-        Math.min(window.devicePixelRatio || 1, mobileLowDetail || width < 768 ? 1.75 : 1.5)
+        Math.min(window.devicePixelRatio || 1, 1.5)
       );
       corridorComposer.setSize(width, height);
       corridorComposer.addPass(new RenderPass(scene, camera));
@@ -1657,9 +1720,21 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
         smoothScroll = THREE.MathUtils.damp(smoothScroll, scrollRef.current, 3.1, delta);
       }
 
+      const isReducedMotionNow = reducedMotionQuery.matches;
+      const gyroX =
+        !isReducedMotionNow && !isPointerDragging && !userOrbitingRef.current
+          ? gyroOffsetRef?.current.x ?? 0
+          : 0;
+      const gyroY =
+        !isReducedMotionNow && !isPointerDragging && !userOrbitingRef.current
+          ? gyroOffsetRef?.current.y ?? 0
+          : 0;
+      const targetParallaxX = THREE.MathUtils.clamp(pointerTarget.x + gyroX, -1, 1);
+      const targetParallaxY = THREE.MathUtils.clamp(pointerTarget.y + gyroY, -1, 1);
+
       const pAlpha = 1 - Math.exp(-6.5 * delta);
-      pointerSmooth.x = THREE.MathUtils.lerp(pointerSmooth.x, pointerTarget.x, pAlpha);
-      pointerSmooth.y = THREE.MathUtils.lerp(pointerSmooth.y, pointerTarget.y, pAlpha);
+      pointerSmooth.x = THREE.MathUtils.lerp(pointerSmooth.x, targetParallaxX, pAlpha);
+      pointerSmooth.y = THREE.MathUtils.lerp(pointerSmooth.y, targetParallaxY, pAlpha);
 
       irisChamber.getCoreWorldPosition(_coreWorld);
 
@@ -1668,6 +1743,7 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
         chamberStage,
         warpIntensity,
         teleportFlash,
+        blackoutFlash,
         portalFlyProgress,
         researchDiveProgress,
         researchEnterProgress,
@@ -1684,7 +1760,7 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
         rideCurve,
         lastNeuronWorld,
         _coreWorld,
-        isMobileRef.current,
+        isMobileRef.current || isPortraitRef.current,
         _camGoalPos,
         _camGoalTarget
       );
@@ -1692,18 +1768,21 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
       if (
         chamberIdx !== lastChamberIdx ||
         Math.abs(warpIntensity - lastWarp) > 0.035 ||
-        Math.abs(teleportFlash - lastTeleportFlash) > 0.03 ||
+        Math.abs(teleportFlash - lastTeleportFlash) > 0.025 ||
+        Math.abs(blackoutFlash - lastBlackoutFlash) > 0.02 ||
         userOrbitingRef.current !== lastOrbit
       ) {
         lastChamberIdx = chamberIdx;
         lastWarp = warpIntensity;
         lastTeleportFlash = teleportFlash;
+        lastBlackoutFlash = blackoutFlash;
         lastOrbit = userOrbitingRef.current;
         telemetryCbRef.current?.(
           chamberIdx,
           warpIntensity,
           teleportFlash,
-          userOrbitingRef.current
+          userOrbitingRef.current,
+          blackoutFlash
         );
       }
 
@@ -1773,14 +1852,15 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
         let goalTargetZ: number;
 
         if (inCorridorHold) {
-          const startX = isMobileRef.current ? 0.0 : 0.15;
-          const endX = isMobileRef.current ? 1.25 : 1.85;
-          const startZ = isMobileRef.current ? 5.2 : 4.8;
+          const isPortraitLayout = isMobileRef.current || isPortraitRef.current;
+          const startX = isPortraitLayout ? 0.0 : 0.15;
+          const endX = isPortraitLayout ? 1.05 : 1.85;
+          const startZ = isPortraitLayout ? 5.2 : 4.8;
           const holdDriftZ =
             smoothScroll > DETAILED_CHAMBERS[3].scrollAt
-              ? THREE.MathUtils.clamp((smoothScroll - DETAILED_CHAMBERS[3].scrollAt) / (0.625 - DETAILED_CHAMBERS[3].scrollAt), 0, 1) * -0.5
+              ? THREE.MathUtils.clamp((smoothScroll - DETAILED_CHAMBERS[3].scrollAt) / (0.625 - DETAILED_CHAMBERS[3].scrollAt), 0, 1) * -0.45
               : 0;
-          const endZ = (isMobileRef.current ? 0.75 : 0.25) + smoothCorridorDolly + holdDriftZ;
+          const endZ = (isPortraitLayout ? 2.35 : 0.25) + smoothCorridorDolly + holdDriftZ;
 
           targetBaseX = THREE.MathUtils.clamp(
             THREE.MathUtils.lerp(startX, endX, easedEntry) + pointerSmooth.x * 0.22 * parallaxWeight,
@@ -1788,7 +1868,7 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
             hallMaxX
           );
           targetBaseY = THREE.MathUtils.clamp(
-            THREE.MathUtils.lerp(mezzWorldY, eyeWorldY, easedEntry) + pointerSmooth.y * 0.12 * parallaxWeight,
+            THREE.MathUtils.lerp(mezzWorldY, eyeWorldY + (isPortraitLayout ? 0.15 : 0), easedEntry) + pointerSmooth.y * 0.12 * parallaxWeight,
             hallMinY,
             hallMaxY
           );
@@ -1798,9 +1878,9 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
             hallMaxZ
           );
 
-          // Exact pitch: -0.32 rad angled down at mezzanine -> 0.0 rad level at eye level + clamped mouse parallax
-          const basePitch = THREE.MathUtils.lerp(-0.32, 0.0, easedEntry);
-          const heroYaw = isMobileRef.current ? 0.19 : 0.226;
+          // Exact pitch: -0.32 rad angled down at mezzanine -> level/upper-half framed at eye level + clamped ±12° yaw / ±8° pitch parallax
+          const basePitch = THREE.MathUtils.lerp(-0.32, isPortraitLayout ? -0.07 : 0.0, easedEntry);
+          const heroYaw = isPortraitLayout ? 0.18 : 0.226;
           const totalPitch = THREE.MathUtils.clamp(
             basePitch + pointerSmooth.y * 0.14 * parallaxWeight,
             -0.45,
@@ -1808,7 +1888,7 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
           );
           const totalYaw =
             heroYaw * easedEntry +
-            THREE.MathUtils.clamp(-pointerSmooth.x * 0.28 * parallaxWeight, -0.28, 0.28);
+            THREE.MathUtils.clamp(-pointerSmooth.x * 0.209 * parallaxWeight, -0.209, 0.209);
 
           const cosP = Math.cos(totalPitch);
           const lookDist = 12.0;
@@ -1881,7 +1961,38 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
             camera.updateProjectionMatrix();
           }
 
+          // Smooth CH.01 counter-rotation opposite monolith Y spin (+0.024 rad/s -> -0.024 rad/s)
+          const ch1AutoWeight =
+            chamberStage === 'summit' &&
+            smoothScroll < 0.045 &&
+            !isReducedMotion &&
+            !userOrbitingRef.current &&
+            !mobileLookModeRef.current
+              ? 1 - THREE.MathUtils.smoothstep(smoothScroll, 0.0, 0.045)
+              : 0;
+          ch1CounterOrbitRate = THREE.MathUtils.damp(
+            ch1CounterOrbitRate,
+            -0.024 * ch1AutoWeight,
+            3.0,
+            delta
+          );
+          if (ch1AutoWeight > 0.001) {
+            ch1CounterOrbitAngle += ch1CounterOrbitRate * delta;
+          } else if (smoothScroll >= 0.045) {
+            // Smoothly recenter offset once scrolling into the cube so T1->T2 glide aligns dead-on
+            ch1CounterOrbitAngle = THREE.MathUtils.damp(ch1CounterOrbitAngle, 0, 4.0, delta);
+          }
+
           if (!userOrbitingRef.current) {
+            if (Math.abs(ch1CounterOrbitAngle) > 0.0001 && chamberStage === 'summit' && smoothScroll < 0.095) {
+              const ox = _camGoalPos.x - _camGoalTarget.x;
+              const oz = _camGoalPos.z - _camGoalTarget.z;
+              const cosA = Math.cos(ch1CounterOrbitAngle);
+              const sinA = Math.sin(ch1CounterOrbitAngle);
+              _camGoalPos.x = _camGoalTarget.x + ox * cosA + oz * sinA;
+              _camGoalPos.z = _camGoalTarget.z - ox * sinA + oz * cosA;
+            }
+
             const camDist = _camGoalPos.distanceTo(_camGoalTarget);
             const parallaxScale =
               enterNeuronProgress > 0.05 ||
@@ -1889,8 +2000,29 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
               researchDiveProgress > 0.12
                 ? 0
                 : Math.min(1.0, camDist * 0.09);
-            _camGoalPos.x += pointerSmooth.x * 0.55 * parallaxScale;
-            _camGoalPos.y += pointerSmooth.y * 0.32 * parallaxScale;
+            const inTransitionDive =
+              enterNeuronProgress > 0.05 ||
+              portalFlyProgress > 0.12 ||
+              researchDiveProgress > 0.12;
+            const gyroActiveScale =
+              !isReducedMotion &&
+              !userOrbitingRef.current &&
+              !inTransitionDive &&
+              (gyroOffsetRef?.current.x || gyroOffsetRef?.current.y)
+                ? 1.0
+                : 0.0;
+            // Clamped angular parallax (max +-12 deg yaw, +-8 deg pitch on gyro/mobile)
+            if (gyroActiveScale > 0 && camDist > 0.2) {
+              const yawRad = THREE.MathUtils.clamp(-pointerSmooth.x * 0.209, -0.209, 0.209);
+              const pitchRad = THREE.MathUtils.clamp(pointerSmooth.y * 0.14, -0.14, 0.14);
+              _vA.subVectors(_camGoalPos, _camGoalTarget);
+              _lookEuler.set(pitchRad, yawRad, 0, 'YXZ');
+              _vA.applyEuler(_lookEuler);
+              _camGoalPos.copy(_camGoalTarget).add(_vA);
+            } else {
+              _camGoalPos.x += pointerSmooth.x * 0.55 * parallaxScale;
+              _camGoalPos.y += pointerSmooth.y * 0.32 * parallaxScale;
+            }
 
             const damp = enterNeuronProgress > 0.05 ? 3.8 : 3.4;
             camera.position.x = THREE.MathUtils.damp(camera.position.x, _camGoalPos.x, damp, delta);
@@ -1919,14 +2051,14 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
         .addScaledVector(camera.up, 28);
       cameraSunLight.target.updateMatrixWorld();
 
-      // Clean visibility separation across portals (only hide terrain once inside Chosen Block interior)
-      const isSummit = chamberStage === 'summit';
+      // Overlapping crossfade visibility windows eliminate abrupt pop-ins across every chapter seam
+      const isSummit = chamberStage === 'summit' || (smoothScroll >= 0.27 && smoothScroll <= 0.328);
       const insideChosenBlock =
-        isSummit &&
+        chamberStage === 'summit' &&
         neuralRevealProgress > 0.92 &&
         camera.position.distanceTo(_summitCenter) < (isMobileRef.current ? 1.55 : 0.95);
       controls.maxPolarAngle =
-        isMobileRef.current && isSummit && !insideChosenBlock && neuralRevealProgress < 0.15
+        isMobileRef.current && chamberStage === 'summit' && !insideChosenBlock && neuralRevealProgress < 0.15
           ? Math.PI * 0.485
           : Math.PI;
       volcanicTerrain.root.visible = isSummit && !insideChosenBlock;
@@ -1937,7 +2069,8 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
           pointerSmooth.x,
           pointerSmooth.y,
           summitExplodeProgress,
-          frontWallFade
+          frontWallFade,
+          isReducedMotion
         );
         driftChamber.update(
           delta,
@@ -1945,11 +2078,13 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
           pointerSmooth.y,
           neuralRevealProgress,
           neuralPauseFactor,
-          enterNeuronProgress
+          enterNeuronProgress,
+          skillPulseNonceRef.current,
+          isReducedMotion
         );
       }
 
-      irisChamber.root.visible = chamberStage === 'iris';
+      irisChamber.root.visible = chamberStage === 'iris' || (smoothScroll >= 0.272 && smoothScroll <= 0.312);
       if (irisChamber.root.visible) {
         const expIn = THREE.MathUtils.smoothstep(smoothScroll, 0.352, 0.374);
         const expOut = THREE.MathUtils.smoothstep(smoothScroll, 0.415, 0.438);
@@ -1961,7 +2096,8 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
           portalFlyProgress,
           expDrawerFactor,
           hoveredIrisSkill,
-          camera.position
+          camera.position,
+          activeExperienceRoleRef.current
         );
       }
 
@@ -1979,13 +2115,23 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
         scene.environment = targetEnv;
       }
       scene.environmentIntensity = isProjectsStage ? 1.05 : isResearchStage ? 0.12 : 0.42;
-      renderer.toneMappingExposure = isProjectsStage ? 1.35 : 0.94;
+
+      // Smooth CH.04 exposure ramp (reveals LEDs/floor from black on T3->T4; calms exit flare on T4->T5)
+      const corridorFadeIn = THREE.MathUtils.smoothstep(smoothScroll, 0.506, 0.548);
+      const corridorExitDim = THREE.MathUtils.smoothstep(smoothScroll, 0.625, 0.672);
+      const corridorFloorMix = isProjectsStage
+        ? THREE.MathUtils.lerp(0.18, 1.0, THREE.MathUtils.smoothstep(smoothScroll, 0.505, 0.532)) *
+          (1 - corridorExitDim * 0.82)
+        : 1.0;
+      renderer.toneMappingExposure = isProjectsStage
+        ? THREE.MathUtils.lerp(0.24, 1.35, corridorFadeIn) * (1 - corridorExitDim * 0.36)
+        : 0.94;
       if (isProjectsStage) {
         hemiLight.color.setHex(0x6b8ba4);
         hemiLight.groundColor.setHex(0x1b242e);
-        hemiLight.intensity = 1.35;
+        hemiLight.intensity = 1.35 * THREE.MathUtils.lerp(0.25, 1.0, corridorFadeIn);
         keyLight.color.setHex(0xcfe4f5);
-        keyLight.intensity = 0.9;
+        keyLight.intensity = 0.9 * THREE.MathUtils.lerp(0.25, 1.0, corridorFadeIn);
         keyLight.position.set(2.5, -40, 8);
         cameraSunLight.intensity = 0.25;
         cyanRim.intensity = 0.22;
@@ -2002,7 +2148,8 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
         horizonRim.intensity = 0.78;
       }
 
-      projectStageChamber.root.visible = isProjectsStage;
+      projectStageChamber.root.visible =
+        isProjectsStage || (smoothScroll >= 0.655 && smoothScroll <= 0.688);
       if (projectStageChamber.root.visible) {
         projectStageChamber.update(
           elapsed,
@@ -2011,11 +2158,15 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
           pointerSmooth.y,
           activeProjectRef.current,
           isReducedMotion,
-          bladeRevealAllowed
+          bladeRevealAllowed,
+          corridorFloorMix
         );
       }
 
-      researchChamber.root.visible = isResearchStage;
+      researchChamber.root.visible =
+        isResearchStage ||
+        (smoothScroll >= 0.655 && smoothScroll <= 0.685) ||
+        (smoothScroll >= 0.822 && smoothScroll <= 0.862);
       if (researchChamber.root.visible) {
         researchChamber.update(
           elapsed,
@@ -2025,19 +2176,26 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
           activeArticleRef.current,
           hoveredQuantumState,
           reducedMotionQuery.matches,
-          isMobileRef.current,
+          isMobileRef.current || isPortraitRef.current,
           researchEnterProgress
         );
       }
 
-      pedestalChamber.root.visible = chamberStage === 'pedestal';
+      const pedestalVisible =
+        chamberStage === 'pedestal' || (smoothScroll >= 0.822 && smoothScroll <= 0.86);
+      pedestalChamber.root.visible = pedestalVisible;
       if (pedestalChamber.root.visible) {
+        const pedestalEnterProgress = THREE.MathUtils.smoothstep(smoothScroll, 0.822, 0.905);
         pedestalChamber.update(
           elapsed,
           delta,
           pedestalModeRef.current,
           pointerSmooth.x,
-          pointerSmooth.y
+          pointerSmooth.y,
+          copyRippleNonceRef.current,
+          envelopeLaunchNonceRef.current,
+          isReducedMotion,
+          pedestalEnterProgress
         );
       }
 
@@ -2051,21 +2209,24 @@ export const ObsidianCyanScene: React.FC<ObsidianCyanSceneProps> = ({
       }
       motes.visible = !isSummit || smoothScroll >= 0.97;
 
-      // Animate Hyperspace Warp Streaks (Z-tunnel for CH.01->02, Y-shaft for CH.03->04)
+      // Animate Hyperspace Warp Streaks (Z-tunnel for CH.01->02, downward-curving stream for CH.04->05, Y-shaft for CH.05->06)
       warpStreaks.visible = warpIntensity > 0.02;
       if (warpStreaks.visible) {
-        streakMat.opacity = warpIntensity * 0.88;
+        streakMat.opacity = warpIntensity * 0.86;
         const stretch = 0.4 + warpIntensity * 3.8;
+        const t45Curve = THREE.MathUtils.smoothstep(smoothScroll, 0.635, 0.705);
         for (let i = 0; i < streakCount; i++) {
           const s = streakData[i];
           const travel = ((elapsed * s.speed + s.offset) % 24) - 12;
           if (horizontalWarp) {
+            const curvePitch = Math.PI / 2 - t45Curve * 0.62;
+            const curveDropY = t45Curve * (travel * 0.35 - 1.2);
             _dummy.position.set(
               camera.position.x + s.radialX,
-              camera.position.y + s.radialY,
+              camera.position.y + s.radialY + curveDropY,
               camera.position.z + travel - 8
             );
-            _dummy.rotation.set(Math.PI / 2, 0, 0);
+            _dummy.rotation.set(curvePitch, 0, 0);
           } else {
             _dummy.position.set(
               camera.position.x + s.radialX,

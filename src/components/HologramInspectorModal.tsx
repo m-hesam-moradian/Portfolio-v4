@@ -1,7 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import {
+  ArrowUp,
   ArrowUpRight,
   Check,
+  ChevronDown,
+  ChevronUp,
   Copy,
   Github,
   Linkedin,
@@ -28,6 +31,13 @@ interface HologramInspectorModalProps {
   activeArticleIdx: number;
   onSelectArticle: (idx: number) => void;
   onReadArticle: (idx: number) => void;
+  onSkillTagHover?: () => void;
+  activeRoleIdx?: number | null;
+  onSelectRole?: (idx: number | null) => void;
+  onHoverRole?: (idx: number | null) => void;
+  onCopyAddress?: () => void;
+  onEnvelopeLaunch?: () => void;
+  onReturnToTop?: () => void;
 }
 
 /**
@@ -102,8 +112,16 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
   activeArticleIdx,
   onSelectArticle,
   onReadArticle,
+  onSkillTagHover,
+  activeRoleIdx = null,
+  onSelectRole,
+  onHoverRole,
+  onCopyAddress,
+  onEnvelopeLaunch,
+  onReturnToTop,
 }) => {
   const [copiedField, setCopiedField] = useState<'email' | 'phone' | null>(null);
+  const [copyToastNonce, setCopyToastNonce] = useState(0);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [senderEmail, setSenderEmail] = useState('');
   const [messageText, setMessageText] = useState('');
@@ -111,6 +129,9 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
   const [formErrorWithMailto, setFormErrorWithMailto] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const [formSent, setFormSent] = useState(false);
+  const [mobileAboutExpanded, setMobileAboutExpanded] = useState(false);
+  const [mobileRoleIdx, setMobileRoleIdx] = useState(0);
+  const [mobileContactExpanded, setMobileContactExpanded] = useState(false);
 
   useEffect(() => {
     setAvatarFailed(false);
@@ -130,6 +151,8 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
     try {
       await navigator.clipboard.writeText(value);
       setCopiedField(field);
+      setCopyToastNonce((n) => n + 1);
+      if (field === 'email') onCopyAddress?.();
       window.setTimeout(() => setCopiedField(null), 2000);
     } catch {
       setCopiedField(null);
@@ -213,6 +236,7 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
       }
 
       setFormSent(true);
+      onEnvelopeLaunch?.();
     } catch {
       setFormError(ui.sendErrorFallback);
       setFormErrorWithMailto(true);
@@ -276,20 +300,69 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
           transform: `translate3d(0, ${((1 - enterT) * 14).toFixed(1)}px, 0)`,
           willChange: 'transform, opacity',
         }}
-        className="pointer-events-none fixed inset-0 z-30 flex flex-col justify-between pl-3.5 pr-11 pt-[max(5.5rem,calc(env(safe-area-inset-top)+4.8rem))] pb-[max(4.9rem,calc(env(safe-area-inset-bottom)+4.3rem))] sm:pl-6 sm:pr-14 sm:pt-20 sm:pb-24 gap-1.5 sm:gap-2"
+        className="pointer-events-none fixed inset-0 z-30 flex flex-col justify-end md:justify-between px-3 pt-[max(4.5rem,calc(env(safe-area-inset-top)+4rem))] pb-[max(4.5rem,calc(env(safe-area-inset-bottom)+3.9rem))] sm:pl-6 sm:pr-14 md:pt-20 md:pb-24 gap-1.5 sm:gap-2"
       >
-        {/* Right-Half (desktop) / Lower-Half (mobile) Docked Contact Card */}
+        {/* Right-Half (desktop) / Bottom-Sheet (mobile) Docked Contact Card */}
         <div className="flex-1 flex items-end md:items-center justify-center md:justify-end md:pr-6 lg:pr-10 min-h-0">
           <div
             data-scroll-card="true"
-            className="pointer-events-auto relative w-full md:w-[46%] lg:w-[43%] max-w-[490px] border border-[#00FFFF]/45 bg-[#080C12]/94 shadow-[0_14px_48px_rgba(0,0,0,0.78)]"
+            className="pointer-events-auto relative w-full md:w-[46%] lg:w-[43%] max-w-[490px] rounded-2xl md:rounded-none border border-[#00FFFF]/45 bg-[#080C12]/92 backdrop-blur-[12px] md:bg-[#080C12]/94 shadow-[0_14px_48px_rgba(0,0,0,0.78)] overflow-hidden md:overflow-visible"
           >
-            <span aria-hidden="true" className="pointer-events-none absolute -top-[1px] -left-[1px] h-3.5 w-3.5 border-t-2 border-l-2 border-[#00FFFF]" />
-            <span aria-hidden="true" className="pointer-events-none absolute -top-[1px] -right-[1px] h-3.5 w-3.5 border-t-2 border-r-2 border-[#00FFFF]" />
-            <span aria-hidden="true" className="pointer-events-none absolute -bottom-[1px] -left-[1px] h-3.5 w-3.5 border-b-2 border-l-2 border-[#00FFFF]" />
-            <span aria-hidden="true" className="pointer-events-none absolute -bottom-[1px] -right-[1px] h-3.5 w-3.5 border-b-2 border-r-2 border-[#00FFFF]" />
+            <span aria-hidden="true" className="pointer-events-none hidden md:block absolute -top-[1px] -left-[1px] h-3.5 w-3.5 border-t-2 border-l-2 border-[#00FFFF]" />
+            <span aria-hidden="true" className="pointer-events-none hidden md:block absolute -top-[1px] -right-[1px] h-3.5 w-3.5 border-t-2 border-r-2 border-[#00FFFF]" />
+            <span aria-hidden="true" className="pointer-events-none hidden md:block absolute -bottom-[1px] -left-[1px] h-3.5 w-3.5 border-b-2 border-l-2 border-[#00FFFF]" />
+            <span aria-hidden="true" className="pointer-events-none hidden md:block absolute -bottom-[1px] -right-[1px] h-3.5 w-3.5 border-b-2 border-r-2 border-[#00FFFF]" />
 
-            <div className="max-h-[calc(100dvh-14.2rem)] md:max-h-none overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y p-3.5 sm:p-6">
+            {/* Mobile-Only Compact Contact Icon Row inside Top Edge of Bottom Sheet */}
+            <div className="flex md:hidden items-center justify-between gap-1 border-b border-[#00FFFF]/22 bg-[#041018]/85 px-2 py-1.5">
+              <div className="flex items-center gap-1 flex-1 min-w-0">
+                {pedestalModes.map((m) => {
+                  const isActive = effectiveMode === m.id;
+                  const Icon =
+                    m.id === 'email'
+                      ? Mail
+                      : m.id === 'phone'
+                        ? Phone
+                        : m.id === 'github'
+                          ? Github
+                          : m.id === 'linkedin'
+                            ? Linkedin
+                            : MessageSquare;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => {
+                        onSelectPedestalMode(m.id);
+                        if (m.id === 'form') setMobileContactExpanded(true);
+                      }}
+                      aria-label={m.label}
+                      aria-pressed={isActive}
+                      className={`flex min-h-[38px] flex-1 items-center justify-center rounded-lg transition-all cursor-pointer ${
+                        isActive
+                          ? 'bg-[#00E8F5] text-[#03131c] shadow-[0_0_12px_rgba(0,232,245,0.45)]'
+                          : 'border border-[#00FFFF]/22 bg-[#081520]/80 text-[#9BB4C4]'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                    </button>
+                  );
+                })}
+              </div>
+              {effectiveMode === 'form' && (
+                <button
+                  type="button"
+                  aria-expanded={mobileContactExpanded}
+                  onClick={() => setMobileContactExpanded((v) => !v)}
+                  className="inline-flex min-h-[38px] shrink-0 items-center justify-center rounded-lg border border-[#00FFFF]/30 bg-[#081b28] px-2 text-[#00FFFF] cursor-pointer"
+                  aria-label={mobileContactExpanded ? 'Collapse form' : 'Expand form'}
+                >
+                  {mobileContactExpanded ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
+                </button>
+              )}
+            </div>
+
+            <div className={`${mobileContactExpanded || effectiveMode === 'form' ? 'max-h-[58dvh]' : 'max-h-[34dvh]'} md:max-h-none overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y p-3.5 sm:p-6`}>
               {effectiveMode === 'email' && (
                 <div className="space-y-3 sm:space-y-4">
                   <div className="flex items-center justify-between gap-2 border-b border-[#8A929A]/25 pb-2.5 sm:pb-3">
@@ -342,6 +415,15 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
                       )}
                     </button>
                   </div>
+                  {copiedField === 'email' && (
+                    <div
+                      key={copyToastNonce}
+                      role="status"
+                      className="toast-pop-fade pointer-events-none mx-auto w-fit border border-[#00FFFF]/75 bg-[#041820]/95 px-3 py-1 font-mono-hud text-[10px] tracking-[0.2em] text-[#00FFFF] shadow-[0_0_16px_rgba(0,255,255,0.28)]"
+                    >
+                      {ui.copied.toUpperCase()}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -581,17 +663,30 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
                 </div>
               )}
             </div>
+            {/* Slim Mobile-Only Return to Top button tucked inside bottom sheet */}
+            {onReturnToTop && (
+              <div className="flex md:hidden justify-center border-t border-[#8A929A]/20 bg-[#050a10]/80 px-3 py-1.5">
+                <button
+                  type="button"
+                  onClick={onReturnToTop}
+                  className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#00FFFF]/35 bg-[#061420]/90 px-3.5 font-mono-hud text-[9.5px] tracking-[0.18em] text-[#A8F3FF] cursor-pointer"
+                >
+                  <ArrowUp className="h-3.5 w-3.5 text-[#00FFFF]" />
+                  <span>{isGerman ? 'NACH OBEN' : 'RETURN TO TOP'}</span>
+                </button>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* Subtle Dark Gradient Scrim Behind Bottom Contact Dock */}
+        {/* Subtle Dark Gradient Scrim Behind Bottom Contact Dock (Desktop only) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-x-0 bottom-0 h-44 -z-10 bg-gradient-to-t from-[#05080D]/92 via-[#05080D]/55 to-transparent"
+          className="hidden md:block pointer-events-none fixed inset-x-0 bottom-0 h-44 -z-10 bg-gradient-to-t from-[#05080D]/92 via-[#05080D]/55 to-transparent"
         />
 
-        {/* Big, Noticeable Bottom Contact & Figure Switcher Dock */}
-        <div className="pointer-events-auto mx-auto w-full max-w-[980px] pt-1">
+        {/* Big, Noticeable Bottom Contact & Figure Switcher Dock (Desktop only; mobile uses integrated top icon row) */}
+        <div className="hidden md:block pointer-events-auto mx-auto w-full max-w-[980px] pt-1 space-y-2">
           <div className={`grid ${hasPhone ? 'grid-cols-5' : 'grid-cols-4'} gap-1.5 sm:gap-2.5`}>
             {pedestalModes.map((m) => {
               const isActive = effectiveMode === m.id;
@@ -639,6 +734,18 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
               );
             })}
           </div>
+          {onReturnToTop && (
+            <div className="flex justify-center">
+              <button
+                type="button"
+                onClick={onReturnToTop}
+                className="inline-flex min-h-[30px] items-center gap-1.5 border border-[#00FFFF]/40 bg-[#061018]/88 px-3 py-1 font-mono-hud text-[10px] tracking-[0.18em] text-[#A8F3FF] hover:border-[#00FFFF] hover:bg-[#0A222E]/92 hover:text-[#FFFFFF] transition-colors cursor-pointer"
+              >
+                <ArrowUp className="h-3.5 w-3.5 text-[#00FFFF]" />
+                <span>{isGerman ? 'NACH OBEN' : 'RETURN TO TOP'}</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -692,7 +799,7 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
   return (
     <div
       aria-live="polite"
-      className={`pointer-events-none fixed inset-0 z-30 flex items-end md:items-center ${wrapperAlignClass} pl-3.5 pr-11 pt-[max(5.5rem,calc(env(safe-area-inset-top)+4.8rem))] pb-[max(4.9rem,calc(env(safe-area-inset-bottom)+4.3rem))] sm:pl-6 sm:pr-14 sm:pb-24`}
+      className={`pointer-events-none fixed inset-0 z-30 flex items-end md:items-center ${wrapperAlignClass} px-3 pt-[max(4.5rem,calc(env(safe-area-inset-top)+4rem))] pb-[max(4.4rem,calc(env(safe-area-inset-bottom)+3.8rem))] sm:pl-6 sm:pr-14 md:pb-24`}
     >
       {/* Smooth backdrop scrim dimming high-frequency background motion behind open reading drawers */}
       <div
@@ -704,19 +811,19 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
       <div
         style={animStyle}
         data-scroll-card="true"
-        className={`relative ${cardWidthClass} border border-[#00FFFF]/42 bg-[#060B11]/96 md:bg-[#060B11]/92 md:backdrop-blur-[14px] pointer-events-auto shadow-[0_18px_56px_rgba(0,0,0,0.86)]`}
+        className={`relative ${cardWidthClass} rounded-2xl md:rounded-none border border-[#00FFFF]/42 bg-[#060B11]/92 backdrop-blur-[12px] md:backdrop-blur-[14px] pointer-events-auto shadow-[0_18px_56px_rgba(0,0,0,0.86)] overflow-hidden md:overflow-visible`}
       >
-        {/* Crisp Pure Cyan Corner Reticles */}
-        <span aria-hidden="true" className="pointer-events-none absolute -top-[1px] -left-[1px] h-3.5 w-3.5 border-t-2 border-l-2 border-[#00FFFF]" />
-        <span aria-hidden="true" className="pointer-events-none absolute -top-[1px] -right-[1px] h-3.5 w-3.5 border-t-2 border-r-2 border-[#00FFFF]" />
-        <span aria-hidden="true" className="pointer-events-none absolute -bottom-[1px] -left-[1px] h-3.5 w-3.5 border-b-2 border-l-2 border-[#00FFFF]" />
-        <span aria-hidden="true" className="pointer-events-none absolute -bottom-[1px] -right-[1px] h-3.5 w-3.5 border-b-2 border-r-2 border-[#00FFFF]" />
+        {/* Crisp Pure Cyan Corner Reticles (Desktop) */}
+        <span aria-hidden="true" className="pointer-events-none hidden md:block absolute -top-[1px] -left-[1px] h-3.5 w-3.5 border-t-2 border-l-2 border-[#00FFFF]" />
+        <span aria-hidden="true" className="pointer-events-none hidden md:block absolute -top-[1px] -right-[1px] h-3.5 w-3.5 border-t-2 border-r-2 border-[#00FFFF]" />
+        <span aria-hidden="true" className="pointer-events-none hidden md:block absolute -bottom-[1px] -left-[1px] h-3.5 w-3.5 border-b-2 border-l-2 border-[#00FFFF]" />
+        <span aria-hidden="true" className="pointer-events-none hidden md:block absolute -bottom-[1px] -right-[1px] h-3.5 w-3.5 border-b-2 border-r-2 border-[#00FFFF]" />
 
         {/* ================================================================= */}
         {/* CH.02 // ABOUT ME                                                  */}
         {/* ================================================================= */}
         {activeCard === 'about' && (
-          <div className="p-2.5 sm:p-5 md:p-6 max-h-[calc(100dvh-10.8rem)] md:max-h-none overflow-y-auto md:overflow-visible overflow-x-hidden overscroll-contain touch-pan-y flex flex-col justify-between gap-2 sm:gap-4">
+          <div className={`p-3 sm:p-5 md:p-6 ${mobileAboutExpanded ? 'max-h-[72dvh] overflow-y-auto' : 'max-h-[40dvh] overflow-hidden'} md:max-h-none md:overflow-visible overflow-x-hidden overscroll-contain touch-pan-y flex flex-col justify-between gap-2 sm:gap-4 transition-[max-height] duration-300`}>
             <div className="flex items-center gap-2.5 sm:gap-4 border-b border-[#8A929A]/25 pb-2 sm:pb-4">
               <div className="relative h-[50px] w-[50px] sm:h-[86px] sm:w-[86px] shrink-0 overflow-hidden border border-[#00FFFF]/55 bg-[#06090D]">
                 {hasPhoto ? (
@@ -737,6 +844,11 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 bg-[#00FFFF]/14 mix-blend-screen" />
                 <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 holo-scanlines opacity-85" />
                 <div
+                  key={activeCard}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 z-20 h-6 bg-gradient-to-b from-transparent via-[#00FFFF]/55 to-transparent portrait-scan-settle"
+                />
+                <div
                   aria-hidden="true"
                   className="pointer-events-none absolute inset-x-0 top-0 z-20 h-5 bg-gradient-to-b from-transparent via-[#00FFFF]/40 to-transparent holo-scan-sweep"
                 />
@@ -749,13 +861,22 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
               </div>
 
               <div className="min-w-0 flex-1 space-y-0.5 sm:space-y-1">
-                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5">
-                  <h2 className="font-display-hud text-[15.5px] sm:text-2xl font-medium tracking-tight text-[#FFFFFF] leading-tight">
+                <div className="flex items-center justify-between gap-x-2 gap-y-0.5">
+                  <h2 className="font-display-hud text-[15.5px] sm:text-2xl font-medium tracking-tight text-[#FFFFFF] leading-tight truncate">
                     {resume.identity.name}
                   </h2>
-                  <span className="font-mono-hud text-[8px] sm:text-[10px] tracking-wider sm:tracking-widest text-[#00FFFF] border border-[#00FFFF]/50 bg-[#00FFFF]/12 px-1.5 sm:px-2 py-0.5 whitespace-nowrap shrink-0 leading-none">
+                  <span className="hidden md:inline-block font-mono-hud text-[10px] tracking-widest text-[#00FFFF] border border-[#00FFFF]/50 bg-[#00FFFF]/12 px-2 py-0.5 whitespace-nowrap shrink-0 leading-none">
                     {resume.identity.availability}
                   </span>
+                  <button
+                    type="button"
+                    aria-expanded={mobileAboutExpanded}
+                    onClick={() => setMobileAboutExpanded((v) => !v)}
+                    className="inline-flex md:hidden min-h-[34px] shrink-0 items-center gap-1 rounded-lg border border-[#00FFFF]/35 bg-[#061d2b]/90 px-2 font-mono-hud text-[9.5px] tracking-[0.08em] text-[#B8F6FF] cursor-pointer whitespace-nowrap"
+                  >
+                    <span>{mobileAboutExpanded ? 'Less' : 'Details'}</span>
+                    {mobileAboutExpanded ? <ChevronDown className="h-3.5 w-3.5 text-[#00FFFF]" /> : <ChevronUp className="h-3.5 w-3.5 text-[#00FFFF]" />}
+                  </button>
                 </div>
                 <p className="font-mono-hud text-[10.5px] sm:text-xs text-[#D8FFFF]/95 leading-tight">
                   {resume.identity.role}
@@ -766,7 +887,7 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
               </div>
             </div>
 
-            <p className="text-[11px] sm:text-[15px] leading-[1.34] sm:leading-relaxed text-[#E8F0F4]">
+            <p className={`${mobileAboutExpanded ? 'block' : 'hidden'} md:block text-[11.5px] sm:text-[15px] leading-[1.38] sm:leading-relaxed text-[#E8F0F4]`}>
               {resume.about.summary}
             </p>
 
@@ -805,6 +926,23 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
                 </div>
               </div>
             </div>
+
+            {resume.keySkills.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 border-t border-[#8A929A]/25 pt-2 sm:pt-2.5">
+                {resume.keySkills.map((skill) => (
+                  <button
+                    key={skill.name}
+                    type="button"
+                    onMouseEnter={() => onSkillTagHover?.()}
+                    onFocus={() => onSkillTagHover?.()}
+                    onClick={() => onSkillTagHover?.()}
+                    className="border border-[#00FFFF]/35 bg-[#08151D]/85 px-2 py-0.5 font-mono-hud text-[9px] sm:text-[10px] tracking-wider text-[#B8F8FF] hover:border-[#00FFFF] hover:bg-[#0B2834] hover:text-[#FFFFFF] transition-colors cursor-pointer"
+                  >
+                    {skill.name}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -812,34 +950,110 @@ export const HologramInspectorModal: React.FC<HologramInspectorModalProps> = ({
         {/* CH.03 // EXPERIENCE ONLY (nothing else)                            */}
         {/* ================================================================= */}
         {activeCard === 'experience' && (
-          <div className="max-h-[48dvh] sm:max-h-[50dvh] md:max-h-none overflow-y-auto overflow-x-hidden md:overflow-visible overscroll-contain touch-pan-y p-3.5 sm:p-4 md:p-5 space-y-2.5">
-            <div className="flex items-center justify-between border-b border-[#8A929A]/25 pb-1.5">
+          <div className="max-h-[42dvh] md:max-h-none overflow-y-auto overflow-x-hidden md:overflow-visible overscroll-contain touch-pan-y p-3 sm:p-4 md:p-5 space-y-2.5">
+            {/* Desktop Heading */}
+            <div className="hidden md:flex items-center justify-between border-b border-[#8A929A]/25 pb-1.5">
               <p className="font-mono-hud text-[10px] tracking-widest text-[#00FFFF]">
                 {ui.experienceHeading}
               </p>
             </div>
 
-            <div className="space-y-2.5">
-              {resume.experience.map((exp) => (
-                <div
-                  key={exp.company}
-                  className="min-w-0 border border-[#8A929A]/25 bg-[#090D12]/80 px-3 sm:px-3.5 py-2.5 space-y-1"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 font-mono-hud text-[10px]">
-                    <span className="text-[#00FFFF] shrink-0">{exp.period}</span>
-                    <span className="text-[#9CA6B0] break-words sm:truncate">{exp.company}</span>
+            {/* Mobile-Only Clean Role Tab Switcher */}
+            <div className="flex md:hidden items-center gap-1.5 border-b border-[#00FFFF]/22 pb-2">
+              {resume.experience.map((exp, idx) => {
+                const isTabActive = mobileRoleIdx === idx;
+                return (
+                  <button
+                    key={exp.company}
+                    type="button"
+                    aria-pressed={isTabActive}
+                    onClick={() => {
+                      setMobileRoleIdx(idx);
+                      onSelectRole?.(idx);
+                    }}
+                    className={`flex-1 min-h-[38px] rounded-lg px-2 py-1 font-mono-hud text-[10px] tracking-[0.06em] truncate transition-all cursor-pointer ${
+                      isTabActive
+                        ? 'bg-[#00E8F5] font-semibold text-[#03131c] shadow-[0_0_12px_rgba(0,232,245,0.4)]'
+                        : 'border border-[#00FFFF]/25 bg-[#081520]/85 text-[#A4BAC9]'
+                    }`}
+                  >
+                    {exp.period}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Mobile-Only Active Role Panel with Dark Legible Skill Pills */}
+            {resume.experience[mobileRoleIdx] && (() => {
+              const exp = resume.experience[mobileRoleIdx];
+              const stackItems = exp.stack.split(/[·,|/]/).map((s) => s.trim()).filter(Boolean);
+              return (
+                <div className="md:hidden space-y-2 pt-0.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-display-hud text-[15px] font-semibold text-[#FFFFFF] leading-snug">
+                        {exp.role}
+                      </p>
+                      <p className="font-mono-hud text-[10px] text-[#8EEBFF] truncate">
+                        {exp.company}
+                      </p>
+                    </div>
                   </div>
-                  <p className="font-display-hud text-sm font-medium text-[#FFFFFF]">
-                    {exp.role}
-                  </p>
-                  <p className="text-[11.5px] sm:text-[12px] leading-snug text-[#CBD5E1] break-words">
+                  <p className="text-[11.5px] leading-snug text-[#D8E5EE] break-words">
                     {exp.detail}
                   </p>
-                  <p className="font-mono-hud text-[9.5px] text-[#8A929A] pt-0.5 break-words">
-                    {exp.stack}
-                  </p>
+                  {stackItems.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 pt-0.5">
+                      {stackItems.map((item) => (
+                        <span
+                          key={item}
+                          className="rounded border border-[#00FFFF]/35 bg-[#04121b] px-2 py-0.5 font-mono-hud text-[9.5px] text-[#B8F6FF] whitespace-nowrap"
+                        >
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              ))}
+              );
+            })()}
+
+            {/* Desktop Stacked Roles (100% Untouched) */}
+            <div className="hidden md:block space-y-2.5">
+              {resume.experience.map((exp, idx) => {
+                const isSelected = activeRoleIdx === idx;
+                return (
+                  <button
+                    key={exp.company}
+                    type="button"
+                    onMouseEnter={() => onHoverRole?.(idx)}
+                    onMouseLeave={() => onHoverRole?.(null)}
+                    onFocus={() => onHoverRole?.(idx)}
+                    onBlur={() => onHoverRole?.(null)}
+                    onClick={() => onSelectRole?.(isSelected ? null : idx)}
+                    aria-pressed={isSelected}
+                    className={`w-full text-left min-w-0 px-3 sm:px-3.5 py-2.5 space-y-1 transition-all cursor-pointer focus-visible:outline-2 focus-visible:outline-[#00FFFF] ${
+                      isSelected
+                        ? 'border border-[#00FFFF] bg-[#0B212B]/90 shadow-[0_0_20px_rgba(0,255,255,0.2)]'
+                        : 'border border-[#8A929A]/25 bg-[#090D12]/80 hover:border-[#00FFFF]/65 hover:bg-[#0A161F]/88'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 font-mono-hud text-[10px]">
+                      <span className="text-[#00FFFF] shrink-0">{exp.period}</span>
+                      <span className="text-[#9CA6B0] break-words sm:truncate">{exp.company}</span>
+                    </div>
+                    <p className="font-display-hud text-sm font-medium text-[#FFFFFF]">
+                      {exp.role}
+                    </p>
+                    <p className="text-[11.5px] sm:text-[12px] leading-snug text-[#CBD5E1] break-words">
+                      {exp.detail}
+                    </p>
+                    <p className="font-mono-hud text-[9.5px] text-[#8A929A] pt-0.5 break-words">
+                      {exp.stack}
+                    </p>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}

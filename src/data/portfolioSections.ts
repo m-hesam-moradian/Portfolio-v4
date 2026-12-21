@@ -16,7 +16,7 @@ export const DETAILED_CHAMBERS: ChamberConfig[] = [
     sectionTag: 'BLOCKCHAIN MONUMENT',
     scrollAt: 0.0,
     camPos: [-11.21, -0.35, 9.09],
-    camTarget: [0.0, 1.85, 0.0],
+    camTarget: [0.0, 1.38, 0.0],
   },
   {
     index: '02',
@@ -33,8 +33,8 @@ export const DETAILED_CHAMBERS: ChamberConfig[] = [
     hudTitle: 'CH.03 // EXPERIENCE',
     sectionTag: 'CAREER TIMELINE',
     scrollAt: 0.375,
-    camPos: [-4.2, -21.2, -0.4],
-    camTarget: [-4.0, -24.0, -12.0],
+    camPos: [-4.4, -18.8, 0.35],
+    camTarget: [-3.9, -24.1, -12.0],
   },
   {
     index: '04',
@@ -60,7 +60,7 @@ export const DETAILED_CHAMBERS: ChamberConfig[] = [
     hudTitle: 'CH.06 // CONTACT',
     sectionTag: 'DIRECT UPLINK',
     scrollAt: 0.9,
-    camPos: [2.75, -111.15, -0.8],
-    camTarget: [2.5, -112.9, -12.0],
+    camPos: [3.05, -110.95, 0.65],
+    camTarget: [2.35, -112.95, -12.0],
   },
 ];

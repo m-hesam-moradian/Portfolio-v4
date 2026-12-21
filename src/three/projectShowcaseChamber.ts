@@ -16,7 +16,8 @@ export interface ProjectStageChamberHandle {
     pointerY: number,
     activeProjectIdx: number,
     reducedMotion: boolean,
-    bladeRevealAllowed?: boolean
+    bladeRevealAllowed?: boolean,
+    floorFadeMix?: number
   ) => void;
   dispose: () => void;
 }
@@ -773,6 +774,7 @@ function createSubtleFloorCircuitMaterial(): THREE.ShaderMaterial {
       uTime: { value: 0 },
       uActiveZ: { value: CORRIDOR_FIRST_RACK_Z },
       uPulseAge: { value: 10.0 },
+      uFadeMix: { value: 1.0 },
     },
     vertexShader: `
       varying vec3 vLocalPos;
@@ -785,6 +787,7 @@ function createSubtleFloorCircuitMaterial(): THREE.ShaderMaterial {
       uniform float uTime;
       uniform float uActiveZ;
       uniform float uPulseAge;
+      uniform float uFadeMix;
       varying vec3 vLocalPos;
 
       void main() {
@@ -804,18 +807,18 @@ function createSubtleFloorCircuitMaterial(): THREE.ShaderMaterial {
         float ringR = uPulseAge * 7.2;
         float switchRing = exp(-pow((dBlade - ringR) / 0.24, 2.0)) * exp(-uPulseAge * 2.4);
 
-        float distFade = exp(-pow(max(0.0, -p.y + 6.0) * 0.032, 2.0));
+        float distFade = exp(-pow(max(0.0, -p.y + 6.0) * 0.036, 2.0));
 
         float alpha = (
           traceA * (0.08 + packet * 0.14) +
           traceB * (0.10 + pool * 0.12) +
           crossSeam * 0.045 +
-          pool * 0.06 +
-          switchRing * 0.12
-        ) * distFade;
+          pool * 0.05 +
+          switchRing * 0.1
+        ) * distFade * clamp(uFadeMix, 0.0, 1.0);
 
         vec3 col = mix(vec3(0.0, 0.42, 0.52), vec3(0.0, 0.85, 0.96), pool * 0.5 + packet * 0.4);
-        gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.25));
+        gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.22));
       }
     `,
     transparent: true,
@@ -1435,6 +1438,13 @@ export function buildProjectStageChamber(
     coolantMat: THREE.ShaderMaterial;
     hudRing: THREE.Mesh;
     hudRingMat: THREE.ShaderMaterial;
+    holoGroup: THREE.Group;
+    holoMat: THREE.MeshBasicMaterial;
+    holoLineMat: THREE.LineBasicMaterial;
+    holoSpinPart: THREE.Object3D;
+    holoBars: THREE.Mesh[];
+    holoPulseNodes: THREE.Mesh[];
+    holoReticleRing: THREE.Object3D | null;
     slideAmount: number;
     bayFillLight: THREE.PointLight;
   }
@@ -1830,6 +1840,170 @@ export function buildProjectStageChamber(
     hudRing.visible = i === 0;
     slideGroup.add(hudRing);
 
+    // Project-specific miniature cyan 3D hologram floating delicately above the extended blade
+    const holoGroup = new THREE.Group();
+    holoGroup.position.set(0.46, 0.56, 0.0);
+    holoGroup.visible = i === 0;
+    const holoMat = trackMat(
+      new THREE.MeshBasicMaterial({
+        color: 0x00ffff,
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      })
+    );
+    const holoLineMat = trackMat(
+      new THREE.LineBasicMaterial({
+        color: 0x5ff6ff,
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      })
+    );
+    const holoSpinPart = new THREE.Group();
+    holoGroup.add(holoSpinPart);
+    const holoBars: THREE.Mesh[] = [];
+    const holoPulseNodes: THREE.Mesh[] = [];
+    let holoReticleRing: THREE.Object3D | null = null;
+
+    if (i === 0) {
+      // N01 (3D Portfolio): rotating 6-chamber blueprint cube
+      const outerBox = trackGeo(new THREE.BoxGeometry(0.32, 0.32, 0.32));
+      holoSpinPart.add(new THREE.LineSegments(trackGeo(new THREE.EdgesGeometry(outerBox)), holoLineMat));
+      const innerOffsets: [number, number, number][] = [
+        [0, 0.09, 0],
+        [0, -0.09, 0],
+        [0.09, 0, 0],
+        [-0.09, 0, 0],
+        [0, 0, 0.09],
+        [0, 0, -0.09],
+      ];
+      const chamberGeo = trackGeo(new THREE.BoxGeometry(0.068, 0.068, 0.068));
+      const chamberEdges = trackGeo(new THREE.EdgesGeometry(chamberGeo));
+      for (let c = 0; c < innerOffsets.length; c++) {
+        const node = new THREE.Mesh(chamberGeo, holoMat);
+        node.position.set(innerOffsets[c][0], innerOffsets[c][1], innerOffsets[c][2]);
+        holoSpinPart.add(node);
+        const edge = new THREE.LineSegments(chamberEdges, holoLineMat);
+        edge.position.copy(node.position);
+        holoSpinPart.add(edge);
+        holoPulseNodes.push(node);
+      }
+      const orbitRingGeo = trackGeo(new THREE.TorusGeometry(0.24, 0.004, 6, 36));
+      const orbitRing = new THREE.Mesh(orbitRingGeo, holoMat);
+      orbitRing.rotation.x = Math.PI / 2;
+      holoSpinPart.add(orbitRing);
+    } else if (i === 1) {
+      // N02 (IAM / SSO): interlocking shield + auth node graph
+      const shieldShape = new THREE.Shape();
+      shieldShape.moveTo(0, 0.19);
+      shieldShape.lineTo(0.14, 0.12);
+      shieldShape.lineTo(0.12, -0.04);
+      shieldShape.lineTo(0, -0.18);
+      shieldShape.lineTo(-0.12, -0.04);
+      shieldShape.lineTo(-0.14, 0.12);
+      shieldShape.closePath();
+      const shieldPts = shieldShape.getPoints(12).map((p) => new THREE.Vector3(p.x, p.y, 0));
+      const shieldGeo = trackGeo(new THREE.BufferGeometry().setFromPoints(shieldPts));
+      holoSpinPart.add(new THREE.Line(shieldGeo, holoLineMat));
+      const lockRing = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.068, 0.007, 6, 20)), holoMat);
+      lockRing.position.set(0, 0.01, 0.01);
+      holoSpinPart.add(lockRing);
+      const authCoords: [number, number, number][] = [
+        [0, 0.01, 0.0],
+        [-0.2, 0.12, 0.05],
+        [0.2, 0.12, -0.05],
+        [-0.18, -0.12, -0.04],
+        [0.18, -0.12, 0.04],
+      ];
+      const dotGeo = trackGeo(new THREE.OctahedronGeometry(0.026, 0));
+      const linkVerts: number[] = [];
+      for (let n = 0; n < authCoords.length; n++) {
+        const dot = new THREE.Mesh(dotGeo, holoMat);
+        dot.position.set(authCoords[n][0], authCoords[n][1], authCoords[n][2]);
+        holoSpinPart.add(dot);
+        holoPulseNodes.push(dot);
+        if (n > 0) {
+          linkVerts.push(0, 0.01, 0, authCoords[n][0], authCoords[n][1], authCoords[n][2]);
+        }
+      }
+      const linkGeo = trackGeo(new THREE.BufferGeometry());
+      linkGeo.setAttribute('position', new THREE.Float32BufferAttribute(linkVerts, 3));
+      holoSpinPart.add(new THREE.LineSegments(linkGeo, holoLineMat));
+    } else if (i === 2) {
+      // N03 (XAI Engine): glowing 3D SHAP feature-attribution bar / waterfall chart
+      const baseGeo = trackGeo(new THREE.BoxGeometry(0.42, 0.006, 0.18));
+      holoSpinPart.add(new THREE.LineSegments(trackGeo(new THREE.EdgesGeometry(baseGeo)), holoLineMat));
+      const heights = [0.28, 0.18, 0.34, 0.14, 0.24];
+      const barGeo = trackGeo(new THREE.BoxGeometry(0.052, 1.0, 0.052));
+      const barEdgeGeo = trackGeo(new THREE.EdgesGeometry(barGeo));
+      for (let b = 0; b < heights.length; b++) {
+        const barGroup = new THREE.Mesh(barGeo, holoMat);
+        const bx = (b - 2) * 0.078;
+        const bh = heights[b];
+        barGroup.scale.set(1, bh, 1);
+        barGroup.position.set(bx, bh * 0.5 - 0.12, b % 2 === 0 ? 0.025 : -0.025);
+        barGroup.userData.baseHeight = bh;
+        barGroup.userData.baseY = -0.12;
+        const edge = new THREE.LineSegments(barEdgeGeo, holoLineMat);
+        barGroup.add(edge);
+        holoSpinPart.add(barGroup);
+        holoBars.push(barGroup);
+      }
+    } else if (i === 3) {
+      // N04 (Social Media MVP): pulsing API / message constellation
+      const cPts: [number, number, number][] = [
+        [0, 0.02, 0],
+        [-0.18, 0.11, 0.06],
+        [0.19, 0.08, -0.06],
+        [-0.14, -0.11, -0.07],
+        [0.15, -0.1, 0.08],
+        [0.02, 0.18, -0.04],
+        [-0.04, -0.17, 0.05],
+      ];
+      const nodeGeo = trackGeo(new THREE.SphereGeometry(0.025, 10, 8));
+      const pairs: [number, number][] = [
+        [0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6],
+        [1, 5], [2, 5], [3, 6], [4, 6], [1, 3], [2, 4],
+      ];
+      const lineVerts: number[] = [];
+      for (let p = 0; p < pairs.length; p++) {
+        const a = cPts[pairs[p][0]];
+        const b = cPts[pairs[p][1]];
+        lineVerts.push(a[0], a[1], a[2], b[0], b[1], b[2]);
+      }
+      const constGeo = trackGeo(new THREE.BufferGeometry());
+      constGeo.setAttribute('position', new THREE.Float32BufferAttribute(lineVerts, 3));
+      holoSpinPart.add(new THREE.LineSegments(constGeo, holoLineMat));
+      for (let n = 0; n < cPts.length; n++) {
+        const m = new THREE.Mesh(nodeGeo, holoMat);
+        m.position.set(cPts[n][0], cPts[n][1], cPts[n][2]);
+        holoSpinPart.add(m);
+        holoPulseNodes.push(m);
+      }
+    } else {
+      // N05 (Standby Bay): gentle pulsing open-slot reticle
+      const reticleGroup = new THREE.Group();
+      const ringA = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.16, 0.006, 6, 36)), holoMat);
+      const ringB = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.105, 0.004, 6, 28)), holoMat);
+      reticleGroup.add(ringA, ringB);
+      const tickVerts = [
+        -0.21, 0, 0, -0.13, 0, 0,
+        0.13, 0, 0, 0.21, 0, 0,
+        0, -0.21, 0, 0, -0.13, 0,
+        0, 0.13, 0, 0, 0.21, 0,
+      ];
+      const tickGeo = trackGeo(new THREE.BufferGeometry());
+      tickGeo.setAttribute('position', new THREE.Float32BufferAttribute(tickVerts, 3));
+      reticleGroup.add(new THREE.LineSegments(tickGeo, holoLineMat));
+      holoReticleRing = reticleGroup;
+      holoSpinPart.add(reticleGroup);
+    }
+
+    slideGroup.add(holoGroup);
+
     // Invisible click-pick hitbox covering entire cabinet
     const pickMesh = new THREE.Mesh(
       trackGeo(new THREE.BoxGeometry(RACK_D + 0.55, RACK_H, RACK_W)),
@@ -1860,6 +2034,13 @@ export function buildProjectStageChamber(
       coolantMat,
       hudRing,
       hudRingMat,
+      holoGroup,
+      holoMat,
+      holoLineMat,
+      holoSpinPart,
+      holoBars,
+      holoPulseNodes,
+      holoReticleRing,
       slideAmount: initialSlide,
       bayFillLight,
     });
@@ -2183,7 +2364,7 @@ export function buildProjectStageChamber(
     getPickTargets() {
       return pickTargets;
     },
-    update(elapsed, delta, _pointerX, _pointerY, activeProjectIdx, reducedMotion, bladeRevealAllowed = true) {
+    update(elapsed, delta, _pointerX, _pointerY, activeProjectIdx, reducedMotion, bladeRevealAllowed = true, floorFadeMix = 1.0) {
       const dt = Math.min(delta, 0.05);
       const safeIdx = Math.max(0, Math.min(CORRIDOR_NODE_COUNT - 1, activeProjectIdx));
 
@@ -2205,6 +2386,7 @@ export function buildProjectStageChamber(
       floorOverlayMat.uniforms.uTime.value = reducedMotion ? 0 : elapsed;
       floorOverlayMat.uniforms.uActiveZ.value = smoothActiveZ;
       floorOverlayMat.uniforms.uPulseAge.value = reducedMotion ? 10.0 : pulseAge;
+      floorOverlayMat.uniforms.uFadeMix.value = THREE.MathUtils.clamp(floorFadeMix, 0, 1);
 
       corridorDepthKey.position.set(0, 0.8, smoothActiveZ - 18.0);
       activeMotes.position.set(0, 0, smoothActiveZ);
@@ -2267,6 +2449,43 @@ export function buildProjectStageChamber(
         node.hudRing.visible = node.slideAmount > 0.16;
         if (!reducedMotion && node.hudRing.visible) {
           node.hudRing.rotation.z = elapsed * 0.22;
+        }
+
+        // Miniature project-specific cyan 3D hologram floating above the extended blade
+        const holoVis = THREE.MathUtils.clamp((node.slideAmount - 0.25) / 0.55, 0, 1);
+        node.holoGroup.visible = holoVis > 0.01;
+        if (node.holoGroup.visible) {
+          node.holoMat.opacity = holoVis * 0.42;
+          node.holoLineMat.opacity = holoVis * 0.85;
+          const bob = reducedMotion ? 0 : Math.sin(elapsed * 1.9 + i * 1.1) * 0.032;
+          node.holoGroup.position.y = 0.56 + bob;
+          node.holoGroup.scale.setScalar(0.86 + holoVis * 0.14);
+          if (!reducedMotion) {
+            node.holoSpinPart.rotation.y = elapsed * (i === 2 ? 0.34 : 0.52);
+            if (i === 0) {
+              node.holoSpinPart.rotation.x = Math.sin(elapsed * 0.42) * 0.22;
+            }
+            if (node.holoBars.length > 0) {
+              for (let b = 0; b < node.holoBars.length; b++) {
+                const bar = node.holoBars[b];
+                const baseH = (bar.userData.baseHeight as number) ?? 0.2;
+                const h = baseH * (0.72 + 0.35 * (0.5 + 0.5 * Math.sin(elapsed * 2.2 + b * 0.9)));
+                bar.scale.y = h;
+                bar.position.y = h * 0.5 + ((bar.userData.baseY as number) ?? -0.12);
+              }
+            }
+            if (node.holoPulseNodes.length > 0) {
+              for (let n = 0; n < node.holoPulseNodes.length; n++) {
+                const pScale = 0.85 + 0.35 * (0.5 + 0.5 * Math.sin(elapsed * 3.1 + n * 1.3));
+                node.holoPulseNodes[n].scale.setScalar(pScale);
+              }
+            }
+            if (node.holoReticleRing) {
+              const rPulse = 0.9 + 0.12 * Math.sin(elapsed * 2.1);
+              node.holoReticleRing.scale.setScalar(rPulse);
+              node.holoReticleRing.rotation.z = -elapsed * 0.38;
+            }
+          }
         }
 
         node.bayFillLight.intensity = node.slideAmount * (i === 4 ? 0.44 : 0.54);
